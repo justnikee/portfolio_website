@@ -24,6 +24,7 @@
     "@vercel/analytics": "^1.4.1",
     "@vercel/speed-insights": "^1.1.0",
     "date-fns": "^4.1.0",
+    "falling-leaves": "^0.1.0",
     "gsap": "^3.13.0",
     "lenis": "^1.1.17",
     "lowlight": "^3.3.0",

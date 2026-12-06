@@ -11,21 +11,32 @@ export default function Experience() {
     <section id="Experience" className="portfolio-section experience-section">
       <div className="portfolio-container">
         <div className="experience-intro">
-          <span className="eyebrow">03 / Professional experience</span>
+          <span className="eyebrow">Professional experience</span>
           <h2>Real briefs.<br /><span>Working interfaces.</span></h2>
           <p>Client work has taught me to connect the details of an interface with the requirements behind it.</p>
         </div>
 
         <article className="employment">
           <div className="employment__rail"><span className="employment__dot" /><span>Currently</span></div>
-          <div className="employment__content">
+          <div>
             <div className="employment__heading">
-              <div><span className="employment__label">Company</span><h3>Cybergineer<br />Solutions<span className="accent-text">.</span></h3></div>
-              <div className="employment__role"><span className="employment__label">My role</span><p>Frontend<br />development</p><span className="employment__arrow" aria-hidden="true">↗</span></div>
+              <div>
+                <span className="employment__label">Company</span>
+                <h3>Cybergineer<br />Solutions<span className="accent-text">.</span></h3>
+              </div>
+              <div className="employment__role">
+                <span className="employment__label">My role</span>
+                <p>Frontend<br />development</p>
+              </div>
             </div>
             <p className="employment__summary">I work with the team to build responsive interfaces, turning designs and client requirements into working web experiences.</p>
             <div className="employment__contributions">
-              {contributions.map((item, index) => <div key={item.title}><span className="employment__label">0{index + 1}</span><h4>{item.title}</h4><p>{item.text}</p></div>)}
+              {contributions.map((item) => (
+                <div key={item.title}>
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </article>

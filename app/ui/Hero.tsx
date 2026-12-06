@@ -1,9 +1,10 @@
 "use client";
-import React, { useRef } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/all";
 import { useGSAP } from "@gsap/react";
 import { useLoading } from "../components/LoadingProvider";
+import HeroLeaves from "../components/HeroLeaves";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -74,9 +75,10 @@ const Hero = () => {
   return (
     <section
       ref={root}
-      className="relative flex flex-col px-5 pb-8 pt-[104px] sm:min-h-[85svh] sm:px-8 sm:pb-14 sm:pt-[120px]"
+      className="relative isolate flex flex-col px-5 pb-8 pt-[104px] sm:min-h-[85svh] sm:px-8 sm:pb-14 sm:pt-[120px]"
     >
-      <div className="m-auto flex w-full max-w-[1440px] flex-1 flex-col sm:justify-between">
+      <HeroLeaves enabled={!isLoading} />
+      <div className="relative z-10 m-auto flex w-full max-w-[1440px] flex-1 flex-col sm:justify-between">
         <div ref={headlineWrap} className="my-5 sm:my-8">
           <h1
             ref={headline}

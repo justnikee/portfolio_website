@@ -71,7 +71,7 @@ export default function About() {
     <section ref={root} id="About" className="portfolio-section about-section">
       <TornPaperEdge />
       <div className="portfolio-container">
-        <span className="eyebrow">02 / About &amp; approach</span>
+        <span className="eyebrow">About &amp; approach</span>
         <div className="about-editorial">
           <div className="about-manifesto">
             <h2 className="about-title">
@@ -86,11 +86,12 @@ export default function About() {
             <a href="https://github.com/justnikee" target="_blank" rel="noopener noreferrer" className="text-link">Follow the work on GitHub ↗<span className="sr-only"> (opens in a new tab)</span></a>
           </div>
           <div className="about-principles">
-            {principles.map((item, index) => (
+            {principles.map((item) => (
               <article key={item.title} className="about-principle" data-about-step>
                 <div className="about-principle__rule" aria-hidden="true"><span data-about-rule /></div>
-                <span className="about-principle__number" aria-hidden="true">0{index + 1}</span>
-                <div><h3>{item.title}</h3><p>{item.text}</p><span className="about-principle__detail">{item.detail}</span></div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+                <span className="about-principle__detail">{item.detail}</span>
               </article>
             ))}
           </div>

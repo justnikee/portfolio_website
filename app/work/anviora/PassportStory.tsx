@@ -86,7 +86,6 @@ export default function PassportStory() {
         <div className={styles.stage} data-chapter={activeChapter.id} aria-hidden="true">
           <div className={styles.legend}>
             <span>Anviora / Battery passport</span>
-            <span>0{chapterIndex + 1} <span className={styles.legendTotal}>/ 03</span></span>
           </div>
 
           <div className={styles.artwork}>

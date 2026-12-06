@@ -50,10 +50,6 @@
   text-transform: uppercase;
 }
 
-.legendTotal {
-  color: #beb6a5;
-}
-
 .artwork {
   position: absolute;
   inset: 38px 0 8px;
