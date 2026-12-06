@@ -41,21 +41,12 @@ export default function HeroLeaves({ enabled }: { enabled: boolean }) {
 
     let visible = false;
     let fadedOut = false;
-    let stopTimer: number | undefined;
-
-    const stopPlayback = () => {
-      window.clearTimeout(stopTimer);
-      stopTimer = undefined;
-      leaves.stop();
-    };
 
     const updatePlayback = () => {
       if (!visible || fadedOut || motion.matches || document.hidden) {
-        stopPlayback();
-      } else if (stopTimer === undefined) {
-        // Let idle motion settle automatically once the initial drift plays.
+        leaves.stop();
+      } else {
         leaves.start();
-        stopTimer = window.setTimeout(stopPlayback, 4400);
       }
     };
 
@@ -66,8 +57,11 @@ export default function HeroLeaves({ enabled }: { enabled: boolean }) {
       container.style.opacity = String(opacity);
       leaves.update({ wind: [-0.35 + gust * 4.6, 0.22 + gust * 7.1] });
 
-      fadedOut = opacity === 0;
-      updatePlayback();
+      const hidden = opacity === 0;
+      if (hidden !== fadedOut) {
+        fadedOut = hidden;
+        updatePlayback();
+      }
     };
 
     const gustTrigger = ScrollTrigger.create({
@@ -90,7 +84,6 @@ export default function HeroLeaves({ enabled }: { enabled: boolean }) {
     document.addEventListener("visibilitychange", updatePlayback);
 
     return () => {
-      stopPlayback();
       gustTrigger.kill();
       observer.disconnect();
       compact.removeEventListener("change", updateDensity);
