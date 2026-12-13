@@ -1,6 +1,6 @@
 import { anvioraPreviewUrl } from "../lib/site";
 
-export const reelProjects = [
+export const projects = [
   {
     id: "anviora", category: "Product", title: "Anviora", meta: "Digital battery passports · In development",
     link: "/work/anviora", label: "Case study", preview: anvioraPreviewUrl,
@@ -17,10 +17,6 @@ export const reelProjects = [
     id: "kind", category: "Storefronts", title: "State of Kind", meta: "Next.js storefront",
     image: "/main_images/stateofkind.png", link: "https://github.com/justnikee/next.stateofkind", label: "Source code",
   },
-] as const;
-
-export const projects = [
-  ...reelProjects,
   {
     id: "previous-portfolio", category: "Personal", title: "Previous Portfolio", meta: "Next.js · GSAP · Tailwind",
     image: "/previous-portfolio.webp", link: "https://nikhil-portfolio-preview.nikhil98161.workers.dev/", label: "Live site",

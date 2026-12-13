@@ -48,6 +48,43 @@
 
 /* Each shot crops relative to its own frame, including the square previews. */
 .art { container-type: size; user-select: none; pointer-events: none; display: grid; place-items: center; }
+.reel-shot .art-previous-portfolio {
+  background: radial-gradient(120% 90% at 50% -10%, #f1ecdf, #e7e1d3 62%);
+  color: #181512;
+}
+.previous-leaves { position: absolute; inset: 0 0 0 54%; }
+.previous-logo, .previous-headline, .previous-intro {
+  position: absolute;
+  left: max(92px, 6cqw);
+}
+.previous-logo, .previous-headline {
+  font: 400 min(18cqw, 25cqh)/.84 var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+}
+.previous-logo { top: max(96px, 11cqh); font-size: max(20px, 4cqh); }
+.previous-headline div { overflow: hidden; }
+.previous-headline span { display: block; }
+.previous-logo span, .previous-headline div:last-child { color: #d83a1c; }
+.previous-intro {
+  bottom: 5cqh;
+  width: 30em;
+  max-width: 68cqw;
+  font: 400 clamp(14px, 2.3cqh, 28px)/1.35 var(--font-body), sans-serif;
+}
+@container (height < 740px) and (aspect-ratio >= 1) {
+  .previous-logo { display: none; }
+  .previous-headline { font-size: min(18cqw, 22cqh); }
+}
+@container (aspect-ratio < 1) {
+  .previous-headline { font-size: 24cqw; }
+  .previous-leaves { left: 35%; }
+}
+@media (max-width: 767px) {
+  .previous-logo, .previous-headline, .previous-intro { left: 5cqw; }
+  .previous-logo { top: 12cqh; }
+  .previous-intro { bottom: max(68px, 10cqh); font-size: 4cqw; }
+}
 .art-anviora { color: #181913; background: radial-gradient(ellipse at 38% 20%,#f2ffa9, #cff837 64%,#b1d11c); }
 .cell-title { font: 400 15cqw/1 var(--display); letter-spacing: -.035em; }
 .cell-set { position: absolute; display: flex; align-items: center; gap: 2.8cqmin; rotate: -4deg; }

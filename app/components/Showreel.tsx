@@ -4,7 +4,8 @@ import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { reelProjects } from "../data/projects";
+import { FallingLeaves } from "falling-leaves";
+import { projects } from "../data/projects";
 import ProjectArt from "./ProjectArt";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,10 +14,17 @@ function cutReel(stage: HTMLElement) {
   const film = gsap.timeline({ paused: true, repeat: -1 });
   const shots = Array.from(stage.querySelectorAll<HTMLElement>(".reel-shot"));
   const beat = 2.8;
+  let leaves: FallingLeaves | undefined;
+  const clearLeaves = () => {
+    leaves?.destroy();
+    leaves = undefined;
+  };
+  let finish = 0;
 
   shots.forEach((shot, index) => {
-    const at = index * beat;
-    const next = at + beat;
+    const at = finish;
+    const next = at + (shot.dataset.project === "previous-portfolio" ? 3.8 : beat);
+    finish = next;
     const camera = shot.querySelector(".art");
     if (index) {
       // Stack a new page over the previous shot before pushing in to full bleed.
@@ -30,6 +38,26 @@ function cutReel(stage: HTMLElement) {
       film.to(camera, { scale: 0.78, rotation: 4, xPercent: 6, duration: 0.55, ease: "power3.inOut" }, next - 0.26);
     }
     switch (shot.dataset.project) {
+      case "previous-portfolio": {
+        const container = shot.querySelector<HTMLElement>(".previous-leaves")!;
+        film.fromTo(shot.querySelectorAll(".previous-headline span"), { yPercent: 118, rotation: 3 },
+          { yPercent: 0, rotation: 0, duration: 1.1, stagger: 0.12, ease: "expo.out" }, at + 0.28)
+          .fromTo(shot.querySelector(".previous-intro"), { opacity: 0, y: 26 },
+            { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, at + 0.72)
+          // Measure after the page scales up so the canvas matches the full frame.
+          .call(() => {
+            const compact = stage.clientWidth < 768;
+            leaves = new FallingLeaves({
+              container, count: compact ? 10 : 22, size: compact ? [12, 20] : [16, 30],
+              opacity: compact ? 0.4 : 0.58, shapes: ["oak", "maple"],
+              colors: ["#b8472d", "#a4673d", "#845039"],
+              speed: [0.72, 1.45], wind: [-0.35, 0.22], sway: [0.35, 0.9], rotationSpeed: [-0.6, 0.6],
+            });
+          }, [], at + 0.8)
+          .fromTo(container, { opacity: 0 }, { opacity: 1, duration: 0.35 }, at + 0.8)
+          .call(clearLeaves, [], next);
+        break;
+      }
       case "anviora":
         film.fromTo(shot.querySelector(".cell-set"), { rotation: -32, scale: 1.45 },
           { rotation: 14, scale: 1, duration: 1.6, ease: "expo.out" }, at)
@@ -53,14 +81,20 @@ function cutReel(stage: HTMLElement) {
     }
   });
   // Close the last page onto the opening frame for a continuous loop.
-  const finish = shots.length * beat;
   film.set(shots[0], { visibility: "visible" }, finish - 0.45)
     .set(shots[0].querySelector(".art"), { scale: 1, rotation: 0, xPercent: 0 }, finish - 0.45)
     .set(shots[0].querySelector(".cell-set"), { xPercent: 0, rotation: -32, scale: 1.45 }, finish - 0.45)
     .set(shots[0].querySelector(".cell-ticket"), { yPercent: 230 }, finish - 0.45)
     .fromTo(shots.at(-1)!, { clipPath: "inset(0 0 0% 0)" },
       { clipPath: "inset(0 0 100% 0)", duration: 0.45, ease: "power4.inOut" }, finish - 0.45);
-  return film;
+  return {
+    paused(value: boolean) {
+      film.paused(value);
+      if (value) leaves?.stop();
+      else leaves?.start();
+    },
+    clearLeaves,
+  };
 }
 
 // Recycle a small pool of squares so the blur only runs on the active trail.
@@ -92,7 +126,7 @@ function PixelTrail() {
 
 // Keep GSAP's shot elements stable across playback and visibility changes.
 const Shots = memo(function Shots() {
-  return reelProjects.map(project => (
+  return projects.map(project => (
     <div className="reel-shot" data-project={project.id} key={project.id}>
       <ProjectArt project={project} reel />
     </div>
@@ -101,7 +135,7 @@ const Shots = memo(function Shots() {
 
 export default function Showreel() {
   const root = useRef<HTMLElement>(null);
-  const film = useRef<gsap.core.Timeline | null>(null);
+  const film = useRef<ReturnType<typeof cutReel> | null>(null);
   const [paused, setPaused] = useState(true);
   const [visible, setVisible] = useState(false);
 
@@ -123,6 +157,7 @@ export default function Showreel() {
       });
     });
     return () => {
+      film.current?.clearLeaves();
       observer.disconnect();
       motion.removeEventListener("change", sync);
       media.revert();
