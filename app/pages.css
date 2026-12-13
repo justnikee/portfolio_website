@@ -203,6 +203,9 @@
   .project-filters button { gap: 4px; padding-block: 22px; }
   .project-filters button::after { bottom: 8px; height: 3px; }
   .project-filters sup { width: 16px; height: 16px; font-size: 10px; }
+  @media (max-width: 480px) {
+    .project-filters sup { display: none; }
+  }
   .work-index li::before { display: none; }
   .work-index li .index-link { width: 100%; border: none; }
   .work-index li:nth-child(even) .index-link { border: none; }

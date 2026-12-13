@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { projects } from "../data/projects";
+import { reelProjects } from "../data/projects";
 import ProjectArt from "./ProjectArt";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -92,7 +92,7 @@ function PixelTrail() {
 
 // Keep GSAP's shot elements stable across playback and visibility changes.
 const Shots = memo(function Shots() {
-  return projects.map(project => (
+  return reelProjects.map(project => (
     <div className="reel-shot" data-project={project.id} key={project.id}>
       <ProjectArt project={project} reel />
     </div>

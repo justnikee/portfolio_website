@@ -28,6 +28,8 @@ export default function ProjectArt({ project, reel = false }: { project: Project
           <div className="cell-set"><Battery /><Battery /><Battery /></div>
           {reel && <div className="cell-ticket"><PassportSheet /></div>}
         </>
+      ) : project.id === "previous-portfolio" ? (
+        <Image src={project.image} alt="" fill sizes={sizes} draggable={false} />
       ) : project.id === "vyoma" ? (
         <div className="studio-stack">
           {[0, 1, 2].map(n => (
