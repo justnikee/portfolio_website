@@ -1,73 +1,69 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
 type Props = { onReveal: () => void; onComplete: () => void };
+const entryKey = "portfolio-entered";
 
 export default function Preloader({ onReveal, onComplete }: Props) {
-  const root = useRef<HTMLDivElement>(null);
-  const backdrop = useRef<HTMLDivElement>(null);
-  const word = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const number = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
+  const exiting = useRef(false);
 
-  useGSAP(
-    (context) => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        onComplete();
-        return;
-      }
+  const { contextSafe } = useGSAP(() => {
+    let skip = window.location.hash !== "" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try { skip ||= sessionStorage.getItem(entryKey) === "yes"; } catch { /* Private browsing */ }
+    if (skip) {
+      onComplete();
+      return;
+    }
 
-      let active = true;
-      // Measure with the real display font so the final word fits the logo.
-      document.fonts.ready.then(() => {
-        if (!active) return;
-        context.add(() => {
-          const letters = root.current!.querySelectorAll("[data-preloader-letter]");
-          const logo = document.querySelector<HTMLElement>("[data-preloader-logo]");
-          const timeline = gsap.timeline({ onComplete });
+    const dialog = panel.current!;
+    dialog.showModal();
+    dialog.focus();
+    let active = true;
+    const progress = { value: 0 };
+    const update = () => { number.current!.textContent = String(Math.round(progress.value)); };
+    // Reserve the final ten points for the two faces used above the fold.
+    const count = gsap.timeline({ onComplete: () => setReady(true) })
+      .to(progress, { value: 90, duration: .78, ease: "power1.inOut", onUpdate: update })
+      .addPause("fonts")
+      .to(progress, { value: 100, duration: .22, ease: "power1.out", onUpdate: update });
+    const finish = () => {
+      if (!active) return;
+      count.removePause("fonts");
+      if (count.paused()) count.play();
+    };
+    const fallback = window.setTimeout(finish, 2500);
+    Promise.allSettled([document.fonts.load("80px Boldonse"), document.fonts.load('700 16px "Geist Mono Variable"')])
+      .then(finish);
+    return () => {
+      active = false;
+      clearTimeout(fallback);
+      dialog.close();
+    };
+  }, { scope: panel });
 
-          if (logo) gsap.set(logo, { visibility: "hidden" });
-          gsap.set(word.current, { transformOrigin: "top left" });
-          timeline.fromTo(letters,
-            { y: 0, yPercent: 115, rotation: 5, autoAlpha: 0 },
-            { y: 0, yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.7, stagger: 0.055, ease: "power4.out" },
-            0.05
-          );
-
-          if (logo) {
-            // Resolve destination at the moment of travel, including mobile layout.
-            timeline.to(word.current, {
-              x: () => logo.getBoundingClientRect().left - word.current!.getBoundingClientRect().left,
-              y: () => logo.getBoundingClientRect().top - word.current!.getBoundingClientRect().top,
-              scale: () => logo.getBoundingClientRect().width / word.current!.getBoundingClientRect().width,
-              duration: 0.85,
-              ease: "expo.inOut",
-            }, 1.05);
-          } else {
-            timeline.to(word.current, { opacity: 0, duration: 0.6 }, 1.05);
-          }
-
-          timeline.call(onReveal, [], 1.15)
-            .to(backdrop.current, { opacity: 0, duration: 0.65, ease: "power2.inOut" }, 1.15);
-          if (logo) timeline.set(logo, { visibility: "visible" }, 1.9);
-        });
-      });
-
-      return () => { active = false; };
-    },
-    { scope: root }
-  );
+  const enter = contextSafe(() => {
+    if (exiting.current) return;
+    exiting.current = true;
+    try { sessionStorage.setItem(entryKey, "yes"); } catch { /* Storage is optional */ }
+    onReveal();
+    gsap.to(panel.current, { yPercent: -101, duration: .8, ease: "power2.inOut", onComplete });
+  });
 
   return (
-    <div ref={root} className="preloader" role="status" aria-label="Loading portfolio">
-      <div ref={backdrop} className="preloader__backdrop" />
-      <div ref={word} className="preloader__word" aria-hidden="true">
-        {"NIKHIL".split("").map((letter, index) => (
-          <span key={index} className="preloader__mask"><span data-preloader-letter className="preloader__letter">{letter}</span></span>
-        ))}
-        <span className="preloader__mask"><span data-preloader-letter className="preloader__letter accent-text">.</span></span>
-      </div>
-    </div>
+    <dialog ref={panel} className="entry-panel" aria-label="Enter Nikhil’s portfolio" data-lenis-prevent
+      onCancel={event => { event.preventDefault(); enter(); }}
+      onKeyDown={event => { if (event.key === "Enter") enter(); }}>
+      <span ref={number} className="entry-count" aria-hidden="true">0</span>
+      <button type="button" className="entry-button" data-ready={ready} onClick={enter}
+        aria-label={ready ? "Enter" : "Skip loading animation"}>
+        <span className="roll-label"><span>Enter</span><span aria-hidden="true">Enter</span></span>
+      </button>
+    </dialog>
   );
 }

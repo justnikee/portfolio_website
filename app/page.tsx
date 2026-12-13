@@ -1,9 +1,9 @@
 import Hero from "./ui/Hero";
+import Skills from "./ui/Skills";
 import About from "./ui/About";
 import Experience from "./ui/Experience";
 import Work from "./ui/Work";
-import Contact from "./ui/Contact";
-import Ticker from "./components/Ticker";
+import Showreel from "./components/Showreel";
 import Heisenberg from "./components/Heisenberg";
 import JsonLd from "./components/JsonLd";
 import { author, siteUrl } from "./lib/site";
@@ -15,11 +15,11 @@ export default function Home() {
     <main id="main-content">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ProfilePage", "@id": `${siteUrl}/#profile`, url: siteUrl, mainEntity: author }} />
       <Hero />
-      <Ticker />
-      <Work />
+      <Showreel />
       <About />
+      <Skills />
+      <Work />
       <Experience />
-      <Contact />
       <Heisenberg />
     </main>
   );

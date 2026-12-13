@@ -2,262 +2,181 @@
 
 import { useEffect, useRef } from "react";
 
-type Point = { x: number; y: number };
-type Mode = "idle" | "link" | "project";
-
-const interactive = 'a, button, [data-cursor], [data-cursor-label]';
 const nativeCursor = 'input, textarea, select, iframe, [contenteditable]:not([contenteditable="false"])';
 const projects = '.project-card, .featured-project__visual, [data-cursor="project"]';
 
-function follow(point: Point, destination: Point, response: number) {
-  point.x += (destination.x - point.x) * response;
-  point.y += (destination.y - point.y) * response;
-}
-
-function place(element: HTMLElement, point: Point) {
-  element.style.translate = `${point.x}px ${point.y}px`;
-}
-
-function drawRibbon(path: SVGPathElement, head: Point, shoulder: Point, tail: Point) {
-  const dx = tail.x - head.x;
-  const dy = tail.y - head.y;
-  const length = Math.hypot(dx, dy);
-  if (length < 1) {
-    path.setAttribute("d", "");
-    return;
-  }
-
-  // Cap the trail and its curve on fast moves or jumps across the window.
-  const reach = Math.min(1, 56 / length);
-  const tipX = dx * reach;
-  const tipY = dy * reach;
-  const shoulderX = shoulder.x - head.x;
-  const shoulderY = shoulder.y - head.y;
-  const bend = Math.min(reach, 40 / Math.max(1, Math.hypot(shoulderX, shoulderY)));
-  const bendX = shoulderX * bend;
-  const bendY = shoulderY * bend;
-  const width = Math.min(3.4, length * 0.15);
-  const normalX = (-dy / length) * width;
-  const normalY = (dx / length) * width;
-
-  path.setAttribute("d", `M ${normalX} ${normalY}
-    Q ${bendX + normalX} ${bendY + normalY} ${tipX} ${tipY}
-    Q ${bendX - normalX} ${bendY - normalY} ${-normalX} ${-normalY} Z`);
-  path.style.opacity = String(Math.min(0.56, length / 42));
-}
-
-function badgePosition(pointer: Point, mode: Mode): Point {
-  // Keep the label inside the viewport and out of the pointer's way.
-  if (mode === "link") {
-    return {
-      x: Math.min(pointer.x + 49, window.innerWidth - 56),
-      y: pointer.y + 48 <= window.innerHeight ? pointer.y + 28 : Math.max(20, pointer.y - 28),
-    };
-  }
-
-  const inset = 52;
-  return {
-    x: Math.max(inset, Math.min(pointer.x, window.innerWidth - inset)),
-    y: Math.max(inset, Math.min(pointer.y, window.innerHeight - inset)),
-  };
-}
-
 export default function CustomCursor() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const markerRef = useRef<HTMLDivElement>(null);
-  const trailRef = useRef<HTMLDivElement>(null);
-  const ribbonRef = useRef<SVGPathElement>(null);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const captionRef = useRef<HTMLDivElement>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const captionRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const root = rootRef.current!;
     const marker = markerRef.current!;
-    const trail = trailRef.current!;
-    const ribbon = ribbonRef.current!;
-    const badge = badgeRef.current!;
     const caption = captionRef.current!;
     const motion = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
-
-    const pointer = { x: 0, y: 0 };
-    const shoulder = { ...pointer };
-    const tail = { ...pointer };
-    const badgePoint = { ...pointer };
     let visible = false;
-    let mode: Mode = "idle";
-    let frame = 0;
-    let previousTime = 0;
-    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+    let frame = 0, previousTime = 0;
+    let travel = 0, boost = 0;
+    let spin: Animation | undefined;
+    let active: Element | null = null;
+    let captionTimer: ReturnType<typeof setInterval> | undefined;
 
-    const cancelIdle = () => {
-      clearTimeout(idleTimer);
-      idleTimer = undefined;
+    const place = () => {
+      root.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     };
 
+    // Measure travel per frame so high-frequency mice don't spin faster.
+    // Changing the playback rate preserves the angle even during sharp turns.
     const render = (time: number) => {
-      frame = 0;
-      const dt = previousTime ? Math.min(time - previousTime, 32) : 16;
-      previousTime = time;
+      const elapsed = previousTime ? Math.max(1, time - previousTime) : 16;
+      const speed = Math.min(12, 8 * travel / elapsed);
+      travel = 0;
+      boost += (speed - boost) * (1 - Math.exp(-elapsed / (speed > boost ? 55 : 260)));
+      if (boost < .03) boost = 0;
+      spin?.updatePlaybackRate(1 + boost);
 
-      let moving = false;
-      if (mode !== "project") {
-        follow(shoulder, pointer, 1 - Math.exp(-dt / 37));
-        follow(tail, shoulder, 1 - Math.exp(-dt / 63));
-        drawRibbon(ribbon, pointer, shoulder, tail);
-        moving = Math.hypot(pointer.x - tail.x, pointer.y - tail.y) > 0.7
-          || Math.hypot(pointer.x - shoulder.x, pointer.y - shoulder.y) > 0.7;
+      const dx = x - targetX, dy = y - targetY;
+      const distance = Math.hypot(dx, dy);
+      const lag = Math.min(54, distance * Math.exp(-elapsed / 65));
+      if (distance) {
+        const fraction = lag < .2 ? 0 : lag / distance;
+        x = targetX + dx * fraction;
+        y = targetY + dy * fraction;
+        place();
       }
 
-      if (mode !== "idle") {
-        const goal = badgePosition(pointer, mode);
-        follow(badgePoint, goal, 1 - Math.exp(-dt / 42));
-        place(badge, badgePoint);
-        moving ||= Math.hypot(goal.x - badgePoint.x, goal.y - badgePoint.y) > 0.5;
-      }
-
-      if (moving) frame = requestAnimationFrame(render);
-      else previousTime = 0;
-    };
-
-    const wake = () => {
-      if (visible && !frame) frame = requestAnimationFrame(render);
-    };
-
-    const setMode = (next: Mode) => {
-      if (next === mode) return;
-
-      if (next === "idle" || mode === "project") {
-        Object.assign(shoulder, pointer);
-        Object.assign(tail, pointer);
-        ribbon.setAttribute("d", "");
-      }
-
-      if (mode === "idle" && next !== "idle") {
-        Object.assign(badgePoint, badgePosition(pointer, next));
-        place(badge, badgePoint);
-      }
-
-      mode = next;
-      root.dataset.mode = next;
-      wake();
+      // Let the browser run the slow idle turn without a JS frame loop.
+      if (lag >= .2 || boost) {
+        previousTime = time;
+        frame = requestAnimationFrame(render);
+      } else previousTime = frame = 0;
     };
 
     const hide = () => {
-      cancelIdle();
+      if (!visible) return;
       visible = false;
+      active = null;
+      clearInterval(captionTimer);
+      cancelAnimationFrame(frame);
+      spin?.cancel();
+      spin = undefined;
+      travel = boost = previousTime = frame = 0;
       root.dataset.visible = "false";
       root.dataset.pressed = "false";
-      document.body.classList.remove("has-custom-cursor");
-      cancelAnimationFrame(frame);
-      frame = 0;
-      previousTime = 0;
-      setMode("idle");
+      root.dataset.mode = "idle";
+      root.removeAttribute("popover");
+    };
+
+    const updateLabel = (target: Element | null) => {
+      if (active === target) return;
+      active = target;
+      clearInterval(captionTimer);
+      if (!target) {
+        root.dataset.mode = "idle";
+        return;
+      }
+      const project = target.matches(projects);
+      const label = target.getAttribute("data-cursor-label") || (project ? "View project" : "Explore");
+      const text = label.slice(0, 24) + (target.tagName === "A" ? " ↗" : "");
+      root.dataset.mode = project ? "project" : "link";
+      if (!project) {
+        caption.textContent = text;
+        return;
+      }
+      let revealed = 0;
+      const resolve = () => {
+        caption.textContent = Array.from(text, (char, i) =>
+          i < revealed || char === " " ? char : String.fromCharCode(65 + Math.floor(Math.random() * 26))
+        ).join("");
+        if (revealed >= text.length) clearInterval(captionTimer);
+        revealed += 2;
+      };
+      resolve();
+      captionTimer = setInterval(resolve, 30);
     };
 
     const updateTarget = (element: Element | null) => {
-      const target = element?.closest(interactive);
-      if (target) {
-        cancelIdle();
-        const isProject = target.matches(projects);
-        const isButton = target.tagName === "BUTTON";
-        const label = target.getAttribute("data-cursor-label")
-          || (isProject ? "View project" : isButton ? "Click" : target.getAttribute("href")?.startsWith("mailto:") ? "Email" : "Explore");
-        const text = `${label.slice(0, 24)}${isButton ? "" : " ↗"}`;
-        if (caption.textContent !== text) caption.textContent = text;
-        setMode(isProject ? "project" : "link");
-      } else if (mode !== "idle" && idleTimer === undefined) {
-        // Keep the label steady when crossing small gaps between hover targets.
-        idleTimer = setTimeout(() => {
-          idleTimer = undefined;
-          setMode("idle");
-        }, 120);
+      if (!element || element.closest(nativeCursor)) return hide();
+
+      // A modal dialog sits above all z-indexes. Keep the same pointer in
+      // the browser's top layer while the intro or navigation is open.
+      const modal = element.closest("dialog[open]");
+      if (modal && !root.hasAttribute("popover")) {
+        if (!root.showPopover) return hide();
+        root.popover = "manual";
+        root.showPopover();
+      } else if (!modal && root.hasAttribute("popover")) {
+        root.removeAttribute("popover");
       }
+
+      if (!visible) {
+        visible = true;
+        x = targetX;
+        y = targetY;
+        place();
+        root.dataset.visible = "true";
+        spin = marker.animate(
+          [{ transform: "rotate(0turn)" }, { transform: "rotate(1turn)" }],
+          { duration: 8000, iterations: Infinity }
+        );
+      }
+
+      const target = element.closest(projects + ", [data-cursor-label], [data-cursor]");
+      updateLabel(target);
+      const side = targetX > window.innerWidth - 200 ? "left" : "right";
+      const vertical = targetY > window.innerHeight - 72 ? "above" : "below";
+      if (root.dataset.side !== side) root.dataset.side = side;
+      if (root.dataset.vertical !== vertical) root.dataset.vertical = vertical;
+      if (root.hasAttribute("data-near-left") !== (targetX < 40)) root.toggleAttribute("data-near-left");
     };
 
     const onMove = (event: PointerEvent) => {
-      if (!motion.matches || event.pointerType === "touch") return;
-      const element = event.target instanceof Element ? event.target : null;
-      if (element?.closest(nativeCursor)) {
-        hide();
-        return;
-      }
-
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-      if (!visible) {
-        Object.assign(shoulder, pointer);
-        Object.assign(tail, pointer);
-        ribbon.setAttribute("d", "");
-        visible = true;
-        root.dataset.visible = "true";
-        document.body.classList.add("has-custom-cursor");
-      }
-      place(marker, pointer);
-      place(trail, pointer);
-      updateTarget(element);
-      wake();
+      if (!motion.matches || event.pointerType === "touch" || !(event.target instanceof Element)) return;
+      if (visible) travel += Math.hypot(event.clientX - targetX, event.clientY - targetY);
+      targetX = event.clientX;
+      targetY = event.clientY;
+      updateTarget(event.target);
+      if (visible && !frame && travel) frame = requestAnimationFrame(render);
     };
-
     const onScroll = () => {
-      if (!visible) return;
-      const element = document.elementFromPoint(pointer.x, pointer.y);
-      if (!element || element.closest(nativeCursor)) hide();
-      else {
-        updateTarget(element);
-        wake();
-      }
+      if (visible) updateTarget(document.elementFromPoint(targetX, targetY));
     };
     const onDown = (event: PointerEvent) => {
-      if (event.pointerType === "touch") hide();
-      else if (visible) root.dataset.pressed = "true";
+      if (event.pointerType === "touch") return hide();
+      if (!visible) return;
+      root.dataset.pressed = "true";
     };
-    const onUp = () => { root.dataset.pressed = "false"; };
+    const onUp = () => { if (visible) root.dataset.pressed = "false"; };
     const onOut = (event: PointerEvent) => {
-      if (!event.relatedTarget || (event.relatedTarget instanceof Element && event.relatedTarget.matches("iframe"))) hide();
+      if (!event.relatedTarget || event.relatedTarget instanceof HTMLIFrameElement) hide();
     };
     const onVisibility = () => { if (document.hidden) hide(); };
 
-    motion.addEventListener("change", hide);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("pointerdown", onDown, { passive: true });
-    window.addEventListener("pointerup", onUp, { passive: true });
-    window.addEventListener("pointercancel", hide, { passive: true });
-    window.addEventListener("pointerout", onOut, { passive: true });
-    window.addEventListener("blur", hide);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    document.addEventListener("visibilitychange", onVisibility);
-
+    const controller = new AbortController();
+    const options = { passive: true, signal: controller.signal };
+    motion.addEventListener("change", hide, options);
+    window.addEventListener("pointerover", onMove, options);
+    window.addEventListener("pointermove", onMove, options);
+    window.addEventListener("pointerdown", onDown, options);
+    window.addEventListener("pointerup", onUp, options);
+    window.addEventListener("pointercancel", hide, options);
+    window.addEventListener("pointerout", onOut, options);
+    window.addEventListener("blur", hide, options);
+    window.addEventListener("scroll", onScroll, options);
+    window.addEventListener("resize", onScroll, options);
+    document.addEventListener("visibilitychange", onVisibility, options);
     return () => {
+      controller.abort();
       hide();
-      motion.removeEventListener("change", hide);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", hide);
-      window.removeEventListener("pointerout", onOut);
-      window.removeEventListener("blur", hide);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
   return (
     <div ref={rootRef} className="custom-cursor" data-mode="idle" data-visible="false" aria-hidden="true">
-      <div ref={trailRef} className="cursor-trail">
-        <svg width="1" height="1" overflow="visible" focusable="false">
-          <path ref={ribbonRef} fill="currentColor" />
-        </svg>
-      </div>
-      <div ref={markerRef} className="cursor-marker">
-        <svg viewBox="0 0 24 24" width="15" height="15" focusable="false">
-          <path d="M12 0C13.5 8.4 15.6 10.5 24 12C15.6 13.5 13.5 15.6 12 24C10.5 15.6 8.4 13.5 0 12C8.4 10.5 10.5 8.4 12 0Z" />
-        </svg>
-      </div>
-      <div ref={badgeRef} className="cursor-badge">
-        <span ref={captionRef} className="cursor-caption" />
-      </div>
+      <span ref={markerRef} className="cursor-marker" />
+      <span ref={captionRef} className="cursor-caption" />
     </div>
   );
 }

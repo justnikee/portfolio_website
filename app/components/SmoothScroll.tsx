@@ -1,35 +1,36 @@
 "use client";
-import { ReactLenis, useLenis } from "@studio-freight/react-lenis";
-import { ReactNode } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/all";
+
+import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Props = {
-  children: ReactNode;
-};
-
-/** Keeps GSAP ScrollTrigger in sync with Lenis on every scroll frame. */
-function LenisBridge() {
-  useLenis(() => ScrollTrigger.update());
-  return null;
-}
-
-function SmoothScrolling({ children }: Props) {
+export default function SmoothScrolling({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // Articles and admin pages use native scrolling and skip the Lenis ticker.
-  if (pathname?.startsWith("/posts") || pathname?.startsWith("/admin")) return <>{children}</>;
-  return (
-    <ReactLenis
-      root
-      options={{ lerp: 0.09, duration: 1.4, smoothWheel: true }}
-    >
-      <LenisBridge />
-      {children}
-    </ReactLenis>
-  );
-}
 
-export default SmoothScrolling;
+  useEffect(() => {
+    if (pathname?.startsWith("/posts") || pathname?.startsWith("/admin")) return;
+    const media = gsap.matchMedia();
+    // Keep native momentum on touch devices. Advance the wheel tween before
+    // GSAP renders its timelines so scroll-linked motion uses this frame's position.
+    media.add("(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)", () => {
+      const lenis = new Lenis({ lerp: .12 });
+      const tick = (seconds: number) => lenis.raf(seconds * 1000);
+      const update = () => {
+        if (lenis.isScrolling === "smooth") ScrollTrigger.update();
+      };
+      lenis.on("scroll", update);
+      gsap.ticker.add(tick, false, true);
+      return () => {
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      };
+    });
+    return () => media.revert();
+  }, [pathname]);
+
+  return <>{children}</>;
+}

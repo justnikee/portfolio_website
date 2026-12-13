@@ -1,0 +1,22 @@
+import { anvioraPreviewUrl } from "../lib/site";
+
+export const projects = [
+  {
+    id: "anviora", category: "Product", title: "Anviora", meta: "Digital battery passports · In development",
+    link: "/work/anviora", label: "Case study", preview: anvioraPreviewUrl,
+  },
+  {
+    id: "vyoma", category: "Studio", title: "Vyoma Studio", meta: "Astro · GSAP · Tailwind",
+    image: "/vyoma-studio.png", link: "https://vyoma-studio-iota.vercel.app/", label: "Live site",
+  },
+  {
+    id: "aevi", category: "Storefronts", title: "SS-Aevi", meta: "Next.js · Supabase · Prisma",
+    image: "/Aevi.png", link: "https://ss-aevi.vercel.app/", label: "Live site",
+  },
+  {
+    id: "kind", category: "Storefronts", title: "State of Kind", meta: "Next.js storefront",
+    image: "/main_images/stateofkind.png", link: "https://github.com/justnikee/next.stateofkind", label: "Source code",
+  },
+] as const;
+
+export type Project = typeof projects[number];

@@ -2,11 +2,11 @@
 const links = [
   {
     title: "About",
-    link: "/#About",
+    link: "/about",
   },
   {
     title: "Work",
-    link: "/#Work",
+    link: "/work",
   },
   {
     title: "Experience",
@@ -14,7 +14,7 @@ const links = [
   },
   {
     title: "Contact",
-    link: "/#Contact",
+    link: "/contact",
   },
   {
     title: "Posts",
@@ -22,10 +22,12 @@ const links = [
   },
 ];
 
-const socialLinks = [
+export const contactEmail = "contact@doitnikhil.in";
+
+export const profiles = [
   {
     link: "https://www.x.com/nxkeeyy",
-    title: "Twitter / X",
+    title: "X",
   },
   {
     link: "https://www.instagram.com/nikxxyyy_",
@@ -33,12 +35,10 @@ const socialLinks = [
   },
   {
     link: "https://github.com/justnikee",
-    title: "Github",
-  },
-  {
-    link: "mailto:contact@doitnikhil.in",
-    title: "Email",
+    title: "GitHub",
   },
 ];
+
+const socialLinks = [...profiles, { link: "mailto:" + contactEmail, title: "Email" }];
 
 export { links, socialLinks };

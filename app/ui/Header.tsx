@@ -1,18 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import BlogHeader from "../components/BlogHeader";
 
 type NavItem = { label: string; href: string; id?: string };
 const navItems: NavItem[] = [
-  { label: "Work", href: "/#Work", id: "Work" },
-  { label: "About", href: "/#About", id: "About" },
+  { label: "Work", href: "/work" },
+  { label: "About", href: "/about" },
   { label: "Experience", href: "/#Experience", id: "Experience" },
   { label: "Posts", href: "/posts" },
 ];
-const contactItem = { label: "Contact", href: "/#Contact", id: "Contact" };
+const contactItem: NavItem = { label: "Contact", href: "/contact" };
+
+const homeItem = { label: "Home", href: "/", id: "home-hero" };
+const primary = [homeItem, navItems[0], navItems[1], contactItem];
+const icons = [
+  "M3 10L12 3 21 10V21H3Z",
+  "M5 5H19V19H5ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22",
+  "M20 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M6 22H18",
+  "M21 11a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12q4 6 8 0",
+];
+
+function Wordmark({ animated, onClick }: { animated: boolean; onClick: (event: MouseEvent<HTMLAnchorElement>) => void }) {
+  const mark = useRef<HTMLSpanElement>(null);
+  function replay() {
+    for (const reel of mark.current?.getAnimations({ subtree: true }) ?? []) {
+      reel.currentTime = 0;
+    }
+  }
+  return (
+    <Link href="/" aria-label="Nikhil — home" className="wordmark-link" onClick={onClick}
+      onPointerEnter={replay} onFocus={event => { if (event.currentTarget.matches(":focus-visible")) replay(); }}>
+      {animated ? (
+        <span ref={mark} className="nikhil-mark" aria-hidden="true">
+          {Array.from("NIKHIL", (letter, i) => (
+            <span key={i} className="mark-reel" style={{ animationDelay: `${i * 55}ms` }}>
+              <span>{letter}</span>
+              <span className="mark-code">{"()=>{}"[i]}</span>
+              <span className="mark-code">{"101101"[i]}</span>
+              <span>{letter}</span>
+            </span>
+          ))}
+        </span>
+      ) : <span className="site-wordmark" aria-hidden="true">Nikhil<span>.</span></span>}
+    </Link>
+  );
+}
 
 export default function Header() {
   const pathname = usePathname();
@@ -22,59 +57,99 @@ export default function Header() {
 }
 
 function PortfolioHeader({ pathname }: { pathname: string | null }) {
+  const home = pathname === "/";
+  const contact = pathname === "/contact";
+  const animated = home || contact || pathname === "/about" || pathname === "/work" || pathname === "/work/anviora";
+  const [light, setLight] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [overHero, setOverHero] = useState(animated);
+  const overShowcase = animated && (!home || !overHero);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>();
+  const header = useRef<HTMLElement>(null);
   const lastScrollY = useRef(0);
-  const menuButton = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
+    const phone = window.matchMedia("(max-width: 767px)");
+    const hero = home ? document.getElementById("home-hero") : document.querySelector(".contact-intro, .page-intro");
+    const closing = animated ? document.querySelector(".closing") : null;
+    let heroEnd = 0, footerStart = Infinity;
+    let isScrolled = false, isHidden = false, isOverHero = animated;
+    const updateSurface = () => {
       const y = window.scrollY;
-      setScrolled(y > 12);
-      setHidden(y > lastScrollY.current && y > 160);
-      lastScrollY.current = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    menu.current?.querySelector<HTMLAnchorElement>("a")?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuButton.current?.focus();
+      const atFooter = y >= footerStart;
+      if (isScrolled !== (y > 12)) {
+        isScrolled = y > 12;
+        setScrolled(isScrolled);
       }
-      if (event.key === "Tab") {
-        const links = menu.current?.querySelectorAll<HTMLAnchorElement>("a");
-        const last = links?.[links.length - 1];
-        if (event.shiftKey && document.activeElement === menuButton.current) {
-          event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          menuButton.current?.focus();
-        }
+      if (isOverHero !== (y < heroEnd)) {
+        isOverHero = y < heroEnd;
+        setOverHero(isOverHero);
+      }
+      // A short dead zone prevents trackpad inertia from flickering the header.
+      let nextHidden = isHidden;
+      if (atFooter || y <= 160 || (animated && phone.matches)) {
+        nextHidden = atFooter;
+        lastScrollY.current = y;
+      } else if (Math.abs(y - lastScrollY.current) >= 6) {
+        nextHidden = y > lastScrollY.current;
+        lastScrollY.current = y;
+      }
+      if (nextHidden !== isHidden) {
+        isHidden = nextHidden;
+        setHidden(isHidden);
       }
     };
-    const onResize = () => { if (window.innerWidth >= 640) setMenuOpen(false); };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("resize", onResize);
+    // The header changes padding at the hero boundary. Use the stable controls
+    // height so that the change cannot move its own scroll threshold.
+    const controls = header.current!.querySelector(".site-header__actions")!;
+    const measure = () => {
+      const boundary = controls.clientHeight + (phone.matches ? 16 : 28);
+      const y = window.scrollY;
+      if (hero) heroEnd = hero.getBoundingClientRect().bottom + y - boundary;
+      if (closing) footerStart = closing.getBoundingClientRect().top + y - boundary;
+      updateSurface();
+    };
+    lastScrollY.current = window.scrollY;
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const element of [controls, hero, closing, document.body]) {
+      if (element) observer.observe(element);
+    }
+    window.addEventListener("scroll", updateSurface, { passive: true });
     return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("resize", onResize);
+      observer.disconnect();
+      window.removeEventListener("scroll", updateSurface);
     };
-  }, [menuOpen]);
+  }, [animated, home, pathname]);
 
-  const handleNav = (event: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
-    setMenuOpen(false);
-    if (!item.id || pathname !== "/" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const openMenu = () => {
+    if (!menu.current || menu.current.open) return;
+    setActiveHref(pathname === "/work/anviora" ? "/work" : pathname ?? undefined);
+    menu.current.showModal();
+    setMenuOpen(true);
+    closeButton.current?.focus();
+  };
+
+  const closeMenu = () => {
+    const dialog = menu.current;
+    if (!dialog?.open) return;
+    if (!animated || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dialog.close();
+      return;
+    }
+    const slide = dialog.animate([{ transform: getComputedStyle(dialog).transform }, { transform: "translateY(-100%)" }],
+      { duration: 460, easing: "cubic-bezier(.76,0,.24,1)" });
+    slide.onfinish = () => dialog.close();
+  };
+
+  const handleNav = (event: MouseEvent<HTMLAnchorElement>, item: NavItem) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    menu.current?.close();
+    if (!item.id || pathname !== "/") return;
     const element = document.getElementById(item.id);
     if (!element) return;
     event.preventDefault();
@@ -84,21 +159,53 @@ function PortfolioHeader({ pathname }: { pathname: string | null }) {
   };
 
   return (
-    <header className={`site-header fixed top-0 z-30 w-full px-5 sm:px-8 ${scrolled ? "is-scrolled" : ""} ${hidden && !menuOpen ? "is-hidden" : ""}`}>
-      <div className="m-auto flex max-w-[1440px] items-center justify-between py-4 sm:py-5">
-        <Link href="/" aria-label="Nikhil — home" data-cursor="hover" className="relative z-30" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? -1 : undefined}>
-          <span data-preloader-logo className={`site-wordmark ${menuOpen ? "text-[--bg]" : "text-[--ink]"}`} aria-hidden="true">Nikhil<span className="accent-text">.</span></span>
-        </Link>
-        <nav aria-label="Main navigation" className="hidden items-center gap-6 sm:flex">
-          {navItems.map(item => <Link key={item.href} href={item.href} onClick={event => handleNav(event, item)} className="link-underline text-xs uppercase tracking-[0.06em]" data-cursor="hover">{item.label}</Link>)}
-          <Link href={contactItem.href} onClick={event => handleNav(event, contactItem)} className="rounded-full bg-[--ink] px-5 py-2 text-sm text-[--bg]" data-cursor="hover">Let&apos;s talk ↗</Link>
-        </nav>
-        <button ref={menuButton} type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="mobile-navigation" className={`relative z-30 px-2 py-3 text-sm uppercase tracking-wider sm:hidden ${menuOpen ? "text-[--bg]" : "text-[--ink]"}`}>{menuOpen ? "Close ×" : "Menu +"}</button>
+    <header ref={header} data-theme={animated ? light ? "light" : "dark" : undefined} data-showcase={overShowcase || undefined} className={`site-header ${animated ? "home-header" : ""} ${scrolled ? "is-scrolled" : ""} ${overHero ? "is-over-hero" : ""} ${hidden && !menuOpen ? "is-hidden" : ""}`}>
+      <div className="site-header__bar portfolio-container">
+        <Wordmark animated={animated} onClick={event => handleNav(event, homeItem)} />
+        <div className="site-header__actions">
+          <Link href={contact ? "#message" : contactItem.href} onClick={event => handleNav(event, contactItem)} className="site-header__contact">
+            {animated ? <span className="roll-label"><span>Let’s talk</span><span aria-hidden="true">Say hello ↗</span></span> : <>Let&apos;s talk <span aria-hidden="true">↗</span></>}
+          </Link>
+          {home && <button type="button" className="site-menu__toggle theme-toggle" aria-label="Light theme"
+            aria-pressed={light} onClick={() => setLight(!light)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              {light ? <circle cx="12" cy="12" r="10" /> : <path d="M10 2A10 10 0 1 1 2 14 8.4 8.4 0 0 0 10 2Z" />}
+            </svg>
+            <span aria-hidden="true">{light ? "Lights off" : "Lights on"}</span>
+          </button>}
+          <button type="button" onClick={openMenu} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={menuOpen} aria-controls="portfolio-menu" className="site-menu__toggle">
+            <span className="site-menu__icon" aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      {menuOpen && <nav ref={menu} id="mobile-navigation" aria-label="Mobile navigation" className="fixed inset-0 z-20 flex h-[100dvh] flex-col justify-center gap-5 bg-[--ink] px-6 text-[--bg] sm:hidden">
-        <span className="mb-3 text-xs uppercase tracking-[.2em] text-[#beb6a5]">Explore</span>
-        {[...navItems, contactItem].map(item => <Link key={item.href} href={item.href} onClick={event => handleNav(event, item)} className="w-fit font-[MainFont] text-5xl uppercase">{item.label}</Link>)}
-      </nav>}
+      <dialog ref={menu} id="portfolio-menu" className="site-menu" aria-label="Menu" onCancel={event => { event.preventDefault(); closeMenu(); }} onClose={() => setMenuOpen(false)} data-lenis-prevent>
+        <div className="site-menu__inner portfolio-container">
+          <div className="site-header__bar">
+            <Wordmark animated={animated} onClick={event => handleNav(event, homeItem)} />
+            <button ref={closeButton} type="button" onClick={closeMenu} aria-label="Close menu" className="site-menu__toggle">
+              <span className="site-menu__icon site-menu__icon--close" aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="Main navigation" className="site-menu__links">
+            {(animated ? primary : [...navItems, contactItem]).map((item, index) => (
+              <Link key={item.href} href={contact && item === contactItem ? "#message" : item.href} onClick={event => handleNav(event, item)} className="site-menu__row" aria-current={activeHref === item.href ? "location" : undefined}>
+                <span className="menu-label">{item.label}</span>
+                {animated ? <>
+                  <span className="menu-fill" aria-hidden="true"><span>{item.label}</span></span>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <path d={icons[index]} />
+                  </svg>
+                </> : <span className="site-menu__arrow" aria-hidden="true">{item.id ? "↘" : "↗"}</span>}
+              </Link>
+            ))}
+            {animated && <div className="menu-secondary">
+              {navItems.slice(2).map(item => (
+                <Link key={item.href} href={item.href} onClick={event => handleNav(event, item)}>{item.label} {item.id ? "↓" : "↗"}</Link>
+              ))}
+            </div>}
+          </nav>
+        </div>
+      </dialog>
     </header>
   );
 }

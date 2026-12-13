@@ -94,124 +94,65 @@ footer {
   z-index: 1;
 }
 
-/* Hide native cursor on real pointers */
-@media (hover: hover) and (pointer: fine) {
-  body.has-custom-cursor,
-  body.has-custom-cursor a,
-  body.has-custom-cursor button,
-  body.has-custom-cursor [data-cursor] {
-    cursor: none;
-  }
-}
-
-/* ============================================================
-   CUSTOM CURSOR
-   ============================================================ */
+/* Decorative follower. The browser keeps its normal pointer and hit target. */
 .custom-cursor {
   position: fixed;
-  inset: 0;
+  inset: 0 auto auto 0;
   z-index: 9999;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  overflow: visible;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity .12s ease;
+  visibility: hidden;
 }
-.custom-cursor[data-visible="true"] { opacity: 1; }
-.cursor-marker, .cursor-trail, .cursor-badge {
+.custom-cursor::backdrop { pointer-events: none; background: transparent; }
+.custom-cursor[data-visible="true"] { visibility: visible; }
+.cursor-marker {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 4px auto auto -36px;
+  width: 28px;
+  height: 28px;
+  background: url("/loop-cursor.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 1px #0008);
+  transition: scale .18s var(--ease), translate .25s var(--ease);
 }
-.cursor-marker svg {
-  display: block;
-  fill: var(--accent);
-  transform: translate(-50%, -50%);
-  transition: transform .25s var(--ease);
-}
-.cursor-trail { color: var(--accent); }
-.cursor-trail svg { display: block; }
-.cursor-trail, .cursor-marker { transition: opacity .22s ease; }
-.custom-cursor[data-mode="project"] :is(.cursor-marker, .cursor-trail) { opacity: 0; }
-.custom-cursor[data-pressed="true"] .cursor-marker svg {
-  transform: translate(-50%, -50%) scale(.74);
-}
+.custom-cursor[data-near-left] { --cursor-shift-x: 44px; }
+.custom-cursor[data-vertical="above"] { --cursor-shift-y: -36px; }
+.cursor-marker { translate: var(--cursor-shift-x, 0px) var(--cursor-shift-y, 0px); }
+.custom-cursor[data-pressed="true"] .cursor-marker { scale: .74; }
 .cursor-caption {
+  position: absolute;
+  top: 18px;
+  left: 44px;
   display: grid;
   place-items: center;
-  width: 104px;
-  height: 32px;
+  width: 142px;
+  min-height: 42px;
   padding: 5px 8px;
-  border-radius: 20px;
-  background: var(--accent-2);
-  color: #f1ecdf;
-  font-size: 10px;
-  font-weight: 500;
+  border-radius: 1px;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 1px 6px #0002;
+  font: 700 12px/1.25 "Geist Mono Variable", monospace;
   letter-spacing: .06em;
-  line-height: 1.3;
   text-transform: uppercase;
   text-align: center;
   opacity: 0;
-  transform: translate(-50%, -50%) scale(.82);
-  transition: opacity .18s ease, transform .3s var(--ease), width .3s var(--ease),
-    height .3s var(--ease), border-radius .3s var(--ease);
+  transform: rotate(-7deg) scale(.84);
+  transition: opacity .15s ease, transform .25s var(--ease);
 }
+.custom-cursor[data-side="left"] .cursor-caption { left: auto; right: 44px; }
+.custom-cursor[data-vertical="above"] .cursor-caption { top: auto; bottom: 18px; }
 .custom-cursor:not([data-mode="idle"]) .cursor-caption {
   opacity: 1;
-  transform: translate(-50%, -50%);
+  transform: rotate(-7deg);
 }
-.custom-cursor[data-mode="project"] .cursor-caption {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  padding: 12px;
-  transform: translate(-50%, -50%) rotate(-7deg);
-}
-.custom-cursor[data-pressed="true"][data-mode="link"] .cursor-caption {
-  transform: translate(-50%, -50%) scale(.94);
-}
-.custom-cursor[data-pressed="true"][data-mode="project"] .cursor-caption {
-  transform: translate(-50%, -50%) rotate(-7deg) scale(.94);
-}
+.custom-cursor[data-pressed="true"] .cursor-caption { transform: rotate(-7deg) scale(.94); }
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .custom-cursor { display: none; }
-}
-
-/* ============================================================
-   PRELOADER
-   ============================================================ */
-.preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.preloader__backdrop {
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-}
-
-.preloader__word {
-  position: relative;
-  display: flex;
-  white-space: nowrap;
-  font: min(34vw, 420px)/.9 var(--font-display), sans-serif;
-  letter-spacing: -.02em;
-  color: var(--ink);
-  will-change: transform;
-}
-
-.preloader__mask {
-  display: inline-block;
-  overflow: hidden;
-}
-
-.preloader__letter {
-  display: inline-block;
-  visibility: hidden;
-  will-change: transform;
 }
 
 /* ============================================================
@@ -372,51 +313,6 @@ footer {
   font-family: "Heading2";
   src: url("./fonts/ab9520440e5ce592-s.p (1).woff") format("woff");
   font-display: swap;
-}
-
-/* ============================================================
-   MARQUEE TICKER
-   ============================================================ */
-.ticker {
-  display: flex;
-  overflow: hidden;
-  white-space: nowrap;
-  background: var(--accent);
-  color: var(--bg);
-}
-
-.ticker__track {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  animation: ticker 28s linear infinite;
-  gap: 1.2em;
-}
-
-.ticker:hover .ticker__track {
-  animation-play-state: paused;
-}
-
-@keyframes ticker {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.ticker__item {
-  font-family: var(--font-display), sans-serif;
-  text-transform: uppercase;
-  font-size: clamp(1.4rem, 3.2vw, 2.6rem);
-  letter-spacing: 0.01em;
-  padding: 0.5em 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 1.2em;
-}
-
-.ticker__star {
-  font-size: 0.7em;
-  opacity: 0.85;
 }
 
 /* legacy marquee kept (footer) */
@@ -761,26 +657,6 @@ footer {
     opacity: 1;
     transform: translate(-50%, 0);
   }
-}
-
-/* ============================================================
-   FLAT HEADER
-   ============================================================ */
-.site-header {
-  transition:
-    transform 0.5s var(--ease-inout),
-    background-color 0.4s ease,
-    border-color 0.4s ease,
-    backdrop-filter 0.4s ease;
-  border-bottom: 1px solid transparent;
-}
-.site-header.is-scrolled {
-  background: rgba(231, 225, 211, 0.72);
-  backdrop-filter: blur(12px);
-  border-bottom-color: var(--line);
-}
-.site-header.is-hidden {
-  transform: translateY(-110%);
 }
 
 /* ============================================================

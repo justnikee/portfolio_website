@@ -3,7 +3,7 @@
   --display-top: 92px;
   --controls-height: 52px;
   --story-line: #e7e1d338;
-  --story-accent: #ee825f;
+  --story-accent: #e6fe7f;
   --story-ease: cubic-bezier(.22, 1, .36, 1);
   display: grid;
   grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
@@ -28,10 +28,10 @@
   height: var(--stage-height);
   border: 1px solid var(--story-line);
   background:
-    radial-gradient(ellipse at 50% 55%, #57372a80, transparent 69%),
+    radial-gradient(ellipse at 50% 55%, #47502a70, transparent 69%),
     repeating-linear-gradient(0deg, #e7e1d30b 0 1px, transparent 1px 28px),
     repeating-linear-gradient(90deg, #e7e1d30b 0 1px, transparent 1px 28px),
-    #201b17;
+    #111;
 }
 
 .legend {
@@ -256,7 +256,7 @@
   place-items: center;
   padding: 6px 3px;
   border-bottom: 2px solid transparent;
-  color: #d3cbbb;
+  color: #bbb;
   font-size: clamp(12px, 1.3vw, 14px);
 }
 
@@ -296,14 +296,14 @@
 
 .step h3 {
   margin: 14px 0 12px;
-  font: clamp(2rem, 4vw, 3.45rem)/1.02 var(--font-display), sans-serif;
+  font: 400 clamp(1.35rem, 2.3vw, 2.8rem)/1.5 var(--display);
   text-transform: uppercase;
   text-wrap: balance;
 }
 
 .step p {
   max-width: 34ch;
-  color: #d3cbbb;
+  color: #bbb;
   font-size: clamp(15px, 1.5vw, 18px);
   line-height: 1.6;
 }

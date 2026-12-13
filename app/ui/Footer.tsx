@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import ClosingFooter from "./ClosingFooter";
 import FooterLinks from "../components/FooterLinks";
 import { links, socialLinks } from "../data/footerlinks";
 import LocalTime from "../components/LocalTime";
@@ -15,6 +16,15 @@ import { useLoading } from "../components/LoadingProvider";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) return null;
+  if (pathname && ["/", "/contact", "/about", "/work", "/work/anviora"].includes(pathname)) {
+    return <ClosingFooter key={pathname} pathname={pathname} />;
+  }
+  return <SiteFooter />;
+}
+
+function SiteFooter() {
   const pathname = usePathname();
   const { isLoading } = useLoading();
   const wordmarkFrame = useRef<HTMLDivElement>(null);
@@ -50,11 +60,6 @@ export default function Footer() {
 
     return () => motion.revert();
   }, { dependencies: [pathname, isLoading], revertOnUpdate: true });
-
-  // Skip footer on admin routes
-  if (pathname?.startsWith('/admin')) {
-    return null;
-  }
 
   return (
     <footer className="overflow-hidden px-5 pb-8 pt-12 sm:px-8 sm:pt-16">

@@ -2,6 +2,14 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./portfolio.css";
+import "@fontsource/boldonse/latin-400.css";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/inter";
+import "./opening.css";
+import "./showcase.css";
+import "./story.css";
+import "./closing.css";
+import "./pages.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 

@@ -1,120 +1,103 @@
 "use client";
-import { useRef } from "react";
+
+import { memo, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/all";
 import { useGSAP } from "@gsap/react";
 import { useLoading } from "../components/LoadingProvider";
-import HeroLeaves from "../components/HeroLeaves";
+import PlaySticker from "../components/PlaySticker";
+import LocalTime from "../components/LocalTime";
+import { attachHeroMotion } from "./hero-motion";
 
-gsap.registerPlugin(ScrollTrigger);
+const lines = ["Based in Chandigarh.", "Frontend developer by trade.", "Building Anviora.", "Nikhil Thakur."];
 
-const Hero = () => {
+const HeroType = memo(function HeroType() {
+  return (
+    <h1 className="hero-heading">
+      <span className="sr-only">Nikhil Thakur, frontend developer based in Chandigarh. Currently building Anviora.</span>
+      {lines.map((line, row) => (
+        <span className={`hero-line ${row === 1 ? "is-sharp" : ""}`} key={line} aria-hidden="true">
+          {line.split(" ").map((word) => (
+            <span className="hero-word" key={word}>
+              {Array.from(word, (letter, i) => {
+                const progress = (line.indexOf(word) + i) / (line.length - 1);
+                return <span key={i} className="hero-letter">
+                  {row === 1 ? letter : <span style={{ filter: `blur(${(progress ** 1.25 * .09).toFixed(3)}em)` }}>{letter}</span>}
+                </span>;
+              })}
+            </span>
+          ))}
+        </span>
+      ))}
+    </h1>
+  );
+});
+
+export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const headlineWrap = useRef<HTMLDivElement>(null);
-  const headline = useRef<HTMLHeadingElement>(null);
+  const sticker = useRef<HTMLSpanElement>(null);
+  const clock = useRef<HTMLButtonElement>(null);
+  const [scattered, setScattered] = useState(false);
+  const [clockOpen, setClockOpen] = useState(false);
   const { isLoading } = useLoading();
 
-  useGSAP(
-    () => {
-      if (isLoading) {
-        gsap.set("[data-h-line]", { yPercent: 118, rotate: 3 });
-        gsap.set(headline.current, { filter: "blur(12px)", scale: 1.06 });
-        gsap.set("[data-h-fade]", { opacity: 0, y: 26 });
-        return;
-      }
+  // Keep the fixed clock clear of links as they pass through its corner.
+  useEffect(() => {
+    const card = clock.current!;
+    const links = document.querySelectorAll(".story-link, .career-list a, .closing-links");
+    let observer: IntersectionObserver;
+    const watchCorner = () => {
+      observer?.disconnect();
+      const covered = new Set<Element>();
+      const top = Math.max(0, card.offsetTop - 20);
+      const right = document.documentElement.clientWidth - card.offsetLeft - card.offsetWidth;
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) covered.add(entry.target);
+          else covered.delete(entry.target);
+        }
+        card.toggleAttribute("data-tucked", covered.size > 0);
+      }, { rootMargin: `-${top}px ${-right}px 24px ${-card.offsetLeft}px` });
+      links.forEach(link => observer.observe(link));
+    };
+    watchCorner();
+    window.addEventListener("resize", watchCorner);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", watchCorner);
+    };
+  }, []);
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.set("[data-h-line], [data-h-fade]", { clearProps: "all" });
-        gsap.set(headline.current, { clearProps: "all" });
-        return;
-      }
-
-      const tl = gsap.timeline({
-        defaults: { ease: "expo.out" },
-        delay: 0.15,
+  useGSAP(() => {
+    if (isLoading) return;
+    const stage = root.current!;
+    const disc = sticker.current!;
+    const letters = gsap.utils.toArray<HTMLElement>(".hero-letter", stage);
+    const mm = gsap.matchMedia();
+    mm.add("(max-width: 1279px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.from(stage.querySelector(".hero-heading"), {
+        opacity: 0, y: 30, duration: .78, ease: "power3.out", clearProps: "transform,opacity",
       });
-
-      tl.fromTo(
-        "[data-h-line]",
-        { yPercent: 118, rotate: 3 },
-        { yPercent: 0, rotate: 0, duration: 1.3, stagger: 0.12 }
-      )
-        .fromTo(
-          headline.current,
-          { filter: "blur(12px)", scale: 1.06 },
-          { filter: "blur(0px)", scale: 1, duration: 1.5 },
-          "<"
-        )
-        .fromTo(
-          "[data-h-fade]",
-          { opacity: 0, y: 26 },
-          { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: "power3.out" },
-          "-=1"
-        );
-
-      // headline drifts up subtly on scroll — desktop only, so mobile
-      // sections stay put (no floating on scroll)
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.to(headlineWrap.current, {
-          yPercent: -14,
-          ease: "none",
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      });
-      return () => mm.revert();
-    },
-    { dependencies: [isLoading], scope: root }
-  );
+    });
+    mm.add("(min-width: 1280px) and (prefers-reduced-motion: no-preference)", () => {
+      const entrance = gsap.timeline()
+        .from(letters, { opacity: 0, yPercent: 38, duration: .58, stagger: { amount: .32, from: "end" }, ease: "power3.out", clearProps: "transform,opacity" })
+        .from(disc.firstElementChild, { scale: .3, opacity: 0, duration: .6, ease: "back.out(1.6)", clearProps: "transform,opacity" }, .22);
+      return attachHeroMotion(stage, disc, letters, setScattered, entrance);
+    });
+    return () => mm.revert();
+  }, { dependencies: [isLoading], revertOnUpdate: true, scope: root });
 
   return (
-    <section
-      ref={root}
-      className="relative isolate flex flex-col px-5 pb-8 pt-[104px] sm:min-h-[85svh] sm:px-8 sm:pb-14 sm:pt-[120px]"
-    >
-      <HeroLeaves enabled={!isLoading} />
-      <div className="relative z-10 m-auto flex w-full max-w-[1440px] flex-1 flex-col sm:justify-between">
-        <div ref={headlineWrap} className="my-5 sm:my-8">
-          <h1
-            ref={headline}
-            className="hero-heading font-[MainFont] uppercase leading-[0.84] tracking-[-0.01em]"
-          >
-            <span className="line-mask">
-              <span data-h-line className="reveal-up">
-                I build
-              </span>
-            </span>
-            <span className="line-mask">
-              <span data-h-line className="reveal-up">
-                Things <span className="">For</span>
-              </span>
-            </span>
-            <span className="line-mask">
-              <span data-h-line className="reveal-up accent-text">
-                The Web
-              </span>
-            </span>
-          </h1>
-        </div>
-
-        {/* bottom row */}
-        <div className="flex flex-col gap-5 sm:gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <p data-h-fade className="hero-intro max-w-xl font-[outfit] body-text">
-            I&apos;m Nikhil, a frontend developer building full-stack products.
-            I&apos;m currently developing a battery digital product passport
-            platform for Indian manufacturers
-            and exporters.
-          </p>
-          <a data-h-fade href="#Contact" className="text-link whitespace-nowrap">Get in touch ↗</a>
-        </div>
-      </div>
+    <section ref={root} id="home-hero" className="home-hero">
+      <HeroType />
+      <button type="button" className="play-sticker" aria-label={scattered ? "Reassemble letters" : "Scatter letters"}
+        aria-pressed={scattered}>
+        <span ref={sticker} className="disc-position"><span className="block"><PlaySticker scattered={scattered} /></span></span>
+      </button>
+      <button ref={clock} type="button" className="local-card" aria-pressed={clockOpen}
+        onClick={() => setClockOpen(!clockOpen)} onBlur={() => setClockOpen(false)}>
+        <span><LocalTime /><strong>Chandigarh,<br />India</strong></span>
+      </button>
     </section>
   );
-};
-
-export default Hero;
+}

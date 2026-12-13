@@ -7,6 +7,9 @@ export const revalidate = 60
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const pages: MetadataRoute.Sitemap = [
         { url: siteUrl, changeFrequency: 'monthly', priority: 1 },
+        { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.8 },
+        { url: `${siteUrl}/work`, changeFrequency: 'monthly', priority: 0.9 },
         { url: `${siteUrl}/work/anviora`, changeFrequency: 'monthly', priority: 0.9 },
         { url: `${siteUrl}/posts`, changeFrequency: 'weekly', priority: 0.9 },
     ]

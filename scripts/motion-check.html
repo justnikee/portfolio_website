@@ -1,0 +1,485 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Portfolio motion check</title>
+<style>
+  body { margin: 0; background: #333; color: #fff; font: 14px monospace; }
+  iframe { border: none; transform-origin: top left; }
+  pre { background: #151515; padding: 8px; position: fixed; bottom: 0; right: 0; margin: 0; pointer-events: none; }
+</style>
+<iframe title="Portfolio preview"></iframe>
+<pre aria-live="polite">Running. Keep the tab in front.</pre>
+<script type="module">
+  const frame = document.querySelector("iframe");
+  const output = document.querySelector("pre");
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const log = line => {
+    const row = document.createElement("div");
+    row.textContent = line;
+    output.append(row);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) log("Tab hidden during test. Reload to repeat in foreground.");
+  }, { once: true });
+
+  async function check(width, height) {
+    frame.width = width;
+    frame.height = height;
+    frame.style.transform = "scale(" + Math.min(1, innerHeight / height, innerWidth / width) + ")";
+    await new Promise(resolve => {
+      frame.onload = resolve;
+      frame.src = location.hash === "#about-props" ? "/about?motion=" + width : "/?motion=" + width + "#home-hero";
+    });
+    const win = frame.contentWindow;
+    const doc = win.document;
+    await doc.fonts.ready;
+    await wait(1400);
+    const find = selector => doc.querySelector(selector);
+    const top = selector => find(selector).getBoundingClientRect().top + win.scrollY;
+    if (location.hash === "#skills") {
+      const cells = [...doc.querySelectorAll(".skill-cell")];
+      const stickers = cells.map(cell => cell.querySelector(".skill-sticker"));
+      const mobile = width < 768 && !win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const board = top(".skill-board");
+      const size = cells[0].getBoundingClientRect().width;
+      const center = node => {
+        const box = node.getBoundingClientRect();
+        return [box.x + box.width / 2, box.y + box.height / 2];
+      };
+      const verify = (condition, message) => {
+        if (!condition) throw Error(width + "px " + message);
+      };
+      const checkTile = (i, placed) => {
+        const cell = cells[i], button = stickers[i];
+        const [x, y] = center(button);
+        const [tx, ty] = center(cell.querySelector(".skill-target"));
+        const bounds = cell.getBoundingClientRect();
+        const rect = button.getBoundingClientRect();
+        verify(rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
+          rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1, "sticker overflow " + i);
+        verify(placed ? Math.hypot(x - tx, y - ty) < 2 : y > bounds.top + size * .73, "position " + i);
+        verify(button.getAttribute("aria-pressed") === String(placed) &&
+          Number(win.getComputedStyle(cell.querySelector(".skill-demo")).opacity) === Number(placed), "scene " + i);
+      };
+      verify(cells.length === 6, "missing stickers");
+      win.scrollTo(0, board - height * .9);
+      await wait(650);
+      win.scrollTo(0, board - height * .48 + size / 2);
+      await wait(950);
+      checkTile(0, mobile);
+      checkTile(1, mobile);
+      if (mobile) {
+        verify(stickers[2].getAttribute("aria-pressed") === "false", "second row revealed early");
+        win.scrollTo(0, board - height * .95);
+        await wait(750);
+        verify(stickers[0].getAttribute("aria-pressed") === "false", "reverse scroll");
+      }
+      win.scrollTo(0, board + (mobile ? 2 * size - height * .33 : size * .3));
+      await wait(950);
+      cells.forEach((_, i) => checkTile(i, mobile));
+      stickers.forEach(button => button.click());
+      await wait(650);
+      cells.forEach((_, i) => checkTile(i, !mobile));
+      stickers.forEach(button => button.click());
+      await wait(650);
+      cells.forEach((_, i) => checkTile(i, mobile));
+      verify(doc.querySelectorAll(".skill-example").length === (mobile ? 6 : 0), "project links");
+      log(width + "px Skills passed, all six positions, scenes and toggles" + (mobile ? ", reverse scroll" : ""));
+      return;
+    }
+    if (location.hash === "#cursor") {
+      const cursor = find(".custom-cursor");
+      const marker = find(".cursor-marker");
+      const hero = find(".home-hero");
+      const move = (node, x, y, type = "pointermove") => node.dispatchEvent(
+        new win.PointerEvent(type, { bubbles: true, pointerType: "mouse", clientX: x, clientY: y }));
+      const distance = (x, y) => {
+        const box = marker.getBoundingClientRect();
+        // At rest the scribble sits below and to the left of the actual pointer.
+        return Math.hypot(box.left + box.width / 2 - (x - 22), box.top + box.height / 2 - (y + 18));
+      };
+      move(hero, 120, 120);
+      if (!win.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+        if (win.getComputedStyle(hero).cursor === "none") throw Error("Native cursor hidden");
+        log("Native cursor fallback passed");
+        return;
+      }
+      const [spin] = marker.getAnimations().filter(animation => animation.effect.getKeyframes().some(key => key.transform));
+      if (!spin || win.getComputedStyle(hero).cursor === "none" ||
+          win.getComputedStyle(marker).pointerEvents !== "none" || win.getComputedStyle(marker).visibility !== "visible")
+        throw Error("Native cursor or follower missing");
+      const idle = spin.playbackRate;
+      for (let i = 1; i <= 18; i++) {
+        move(hero, 120 + 30 * i, 200);
+        await new Promise(resolve => win.requestAnimationFrame(resolve));
+      }
+      const fast = spin.playbackRate;
+      const lag = distance(660, 200);
+      if (lag < 1 || lag > 55 || fast <= idle * 2) throw Error("Follower did not trail and accelerate");
+      await wait(450);
+      const slowing = spin.playbackRate;
+      if (distance(660, 200) > 1 || slowing >= fast || slowing <= idle) throw Error("Follower did not ease out");
+      await wait(1500);
+      if (spin.playbackRate !== idle || spin.playState !== "running") throw Error("Idle spin did not resume");
+      log("Native pointer visible, spin rate " + [idle, fast, slowing, spin.playbackRate].map(n => n.toFixed(1)).join(" → "));
+      move(find(".work-link"), 800, 450);
+      await wait(400);
+      if (cursor.dataset.mode !== "project" || !find(".cursor-caption").textContent.includes("Case study"))
+        throw Error("Missing project label");
+      find('[aria-label="Open menu"]').click();
+      await wait(750);
+      const dialog = find(".site-menu[open]");
+      move(dialog, 400, 400);
+      await wait(450);
+      if (!cursor.matches(":popover-open") || distance(400, 400) > 1 || win.getComputedStyle(dialog).cursor === "none")
+        throw Error("Missing menu pointer");
+      dialog.close();
+      move(hero, 670, 150);
+      await wait(450);
+      if (cursor.hasAttribute("popover") || distance(670, 150) > 1) throw Error("Pointer lost after menu closed");
+      move(hero, 670, 150, "pointerout");
+      if (cursor.dataset.visible !== "false" || marker.getAnimations().includes(spin)) throw Error("Pointer failed to reset");
+      log("Project label, menu and exit passed");
+      return;
+    }
+    if (location.hash === "#about-props") {
+      const buttons = [...doc.querySelectorAll("button.story-prop")];
+      if (buttons.length !== 4) throw Error("Missing About objects");
+      for (const button of buttons) {
+        button.scrollIntoView({ block: "center" });
+        await wait(550);
+        for (let i = 0; i < 80 && button.dataset.renderer === "loading"; i++) await wait(100);
+        if (button.dataset.renderer !== "ready") throw Error(button.className + " " + button.dataset.renderer);
+        button.click();
+        await wait(350);
+      }
+      log(width + "px — four About models ready");
+      const renderer = [...doc.querySelectorAll("canvas")].find(c => !c.closest(".story-prop") && c.getContext("webgl2"));
+      if (!renderer) throw Error("Missing renderer");
+      renderer.dispatchEvent(new win.Event("webglcontextlost", { cancelable: true }));
+      await wait(150);
+      buttons[3].click();
+      await wait(220);
+      if (!buttons.every(button => button.dataset.renderer === "fallback") ||
+          !buttons[3].querySelector("img").currentSrc.endsWith("-motion.webp")) throw Error("WebGL fallback failed");
+      log(width + "px — animated fallback passed");
+      return;
+    }
+    const end = doc.documentElement.scrollHeight - height;
+    const reel = top("#Showreel"), skills = top("#Skills"), work = top("#Work"), career = top("#Experience");
+    if (location.hash === "#props" || location.hash === "#pour") {
+      const buttons = [...doc.querySelectorAll(".story-objects button")];
+      win.scrollTo(0, top("#About") + (width >= 1280 ? height * .94 : 0));
+      await wait(650);
+      if (width < 1280) {
+        win.scrollTo(0, top(".story-objects") - 90);
+        await wait(550);
+      }
+      const canvases = buttons.map(button => button.querySelector("canvas"));
+      for (let attempt = 0; attempt < 100 && buttons.some(b => b.dataset.renderer === "loading"); attempt++) {
+        await wait(100);
+      }
+      if (buttons.length !== 4 || buttons.some(b => b.dataset.renderer !== "ready")) {
+        throw Error("3D props unavailable " + buttons.map(b => b.dataset.renderer).join(" "));
+      }
+      const pixels = canvas => {
+        const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+        let hash = 0, count = 0;
+        for (let i = 0; i < data.length; i += 28) {
+          if (data[i+3]) count++;
+          hash = ((hash * 31) + data[i] + data[i+1] + data[i+2] + data[i+3]) | 0;
+        }
+        if (count < 500) throw Error("Empty prop " + canvas.parentElement.className);
+        return hash;
+      };
+      const initial = canvases.map(pixels);
+      const draws = [0,0,0,0];
+      canvases.forEach((canvas, index) => {
+        const ctx = canvas.getContext("2d"), draw = ctx.drawImage.bind(ctx);
+        ctx.drawImage = (...args) => { draws[index]++; draw(...args); };
+      });
+      const activate = button => {
+        if (width < 1280) button.click();
+        else {
+          const {x, y, width, height} = button.getBoundingClientRect();
+          button.dispatchEvent(new win.PointerEvent("pointerover", { bubbles: true, pointerType: "mouse",
+            clientX: x + width * .8, clientY: y + height * .3 }));
+        }
+      };
+      const exit = button => button.dispatchEvent(new win.PointerEvent("pointerout", { bubbles: true, pointerType: "mouse" }));
+      const cup = buttons.find(b => b.classList.contains("prop-cup"));
+      activate(cup);
+      if (location.hash === "#pour") {
+        const strip = document.createElement("div");
+        strip.style = "display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));background:#000;position:fixed;inset:0;align-content:center;";
+        document.body.append(strip);
+        for (const waitTime of [520,220,210,220,210,180]) {
+          await wait(waitTime);
+          const image = document.createElement("img");
+          image.style = "width:100%;max-height:45vh;object-fit:contain";
+          image.src = cup.querySelector("canvas").toDataURL();
+          strip.append(image);
+        }
+        exit(cup);
+        return;
+      }
+      const times = [];
+      let start = performance.now(), prev = start;
+      while (prev - start < 1650) {
+        await new Promise(resolve => requestAnimationFrame(resolve));
+        const now = performance.now();
+        times.push(now-prev);
+        prev = now;
+      }
+      exit(cup);
+      times.sort((a,b) => a-b);
+      const p95 = times[Math.floor(times.length*.95)];
+      log(width + "px coffee p95 " + p95.toFixed(1) + " ms, max " + times.at(-1).toFixed(1) + " ms, draws " + draws.join("/"));
+      if (draws.some((n,i) => buttons[i] === cup ? n < 10 : n !== 0)) throw Error("Unexpected idle rendering");
+      await wait(1100);
+      buttons.forEach(activate);
+      await wait(920);
+      if (canvases.some((canvas, i) => pixels(canvas) === initial[i])) throw Error("Missing animation");
+      buttons.forEach(exit);
+      await wait(2200);
+      const settled = draws.join("/");
+      await wait(280);
+      if (settled !== draws.join("/")) throw Error("Still rendering after exit");
+      if (canvases.some((canvas, i) => pixels(canvas) !== initial[i])) throw Error("Failed to return to rest");
+      log(width + "px — all four animated and settled, no idle draws");
+      return;
+    }
+    log(width + "×" + height + "  " + (win.matchMedia("(pointer: coarse)").matches ? "coarse" : "fine")
+      + " pointer | samples | p95 ms | >25 ms | max ms");
+    const all = [];
+    // Count explicit geometry queries, independently of frame rate. A query
+    // can hit the browser cache, so this is not a forced reflow count.
+    let reads = 0;
+    const rect = win.Element.prototype.getBoundingClientRect;
+    win.Element.prototype.getBoundingClientRect = function () {
+      reads++;
+      return rect.call(this);
+    };
+    async function measure(name, duration, update) {
+      const intervals = [];
+      await new Promise(resolve => {
+        let start, last;
+        function tick(now) {
+          start ??= now;
+          if (last !== undefined) intervals.push(now - last);
+          last = now;
+          const t = Math.min(1, (now - start) / duration);
+          update(t);
+          if (t < 1) win.requestAnimationFrame(tick);
+          else resolve();
+        }
+        win.requestAnimationFrame(tick);
+      });
+      all.push(...intervals);
+      report(name, intervals);
+    }
+    function report(name, values) {
+      values.sort((a,b) => a-b);
+      const p95 = values[Math.floor(.95 * values.length)];
+      log([name.padEnd(18), values.length, p95.toFixed(1), values.filter(v => v > 25).length,
+        values.at(-1).toFixed(1)].join("   "));
+    }
+    const scroll = (name, from, to, duration) =>
+      measure(name, duration, t => win.scrollTo(0, from + (to - from) * t));
+    if (win.matchMedia("(prefers-reduced-motion: reduce)").matches) throw Error("Motion is disabled");
+    if (location.hash === "#story") {
+      const paper = find(".story-receipt"), headline = find("#About h2");
+      const props = [...doc.querySelectorAll("#About .story-prop")];
+      const start = top("#About");
+      const seek = async progress => {
+        win.scrollTo(0, start + progress * height);
+        await wait(520);
+        return rect.call(paper);
+      };
+      if (width < 1280) {
+        await scroll("About", start, top(".story-objects"), 1200);
+        await wait(500);
+        const box = rect.call(paper);
+        if (box.left < 0 || box.right > width || box.top < rect.call(props.at(-1)).bottom)
+          throw Error("Mobile receipt clipped or covering props");
+        log("Mobile paper and objects passed");
+        return;
+      }
+      const first = await seek(.08);
+      if (first.left < width - 1) throw Error("Paper visible before entry");
+      const titleTop = rect.call(headline).top;
+      const middle = await seek(.50);
+      if (middle.left < width * .40 || middle.left > width * .70 ||
+          Math.abs(rect.call(headline).top - titleTop) > 2 || win.getComputedStyle(headline).opacity !== "1")
+        throw Error("Incorrect pinned title or paper at midpoint");
+      const settled = await seek(.94);
+      if (Math.abs(settled.left + settled.width / 2 - width / 2) > 2 ||
+          settled.top < 0 || settled.bottom > height || middle.width <= settled.width)
+        throw Error("Receipt failed to settle");
+      for (const prop of props) {
+        const box = rect.call(prop);
+        if (box.left < 0 || box.top < 0 || box.right > width || box.bottom > height ||
+            (box.right > settled.left && box.left < settled.right) ||
+            win.getComputedStyle(prop).pointerEvents === "none") throw Error("Check " + prop.className);
+      }
+      await scroll("Reverse", start + .94 * height, start + .08 * height, 1450);
+      await wait(500);
+      if (Math.abs(rect.call(paper).left - first.left) > 2) throw Error("Reverse failed");
+      await scroll("Forward", start + .08 * height, start + .94 * height, 1450);
+      await wait(500);
+      log("Pinned headline, right entry, reverse and landing passed");
+      return;
+    }
+    if (location.hash === "#scatter") {
+      // Count the first frame after each click, including compositor setup.
+      const play = find(".play-sticker");
+      const disc = find(".disc-position");
+      const letter = find(".hero-letter");
+      for (let pass = 1; pass <= 3; pass++) {
+        reads = 0;
+        const rest = disc.style.transform;
+        await measure("scatter " + pass, 1800, t => {
+          if (t === 0) play.click();
+          // Bubble from the hit target so the cursor controller can tell
+          // this is a sticker gesture rather than a project hover.
+          play.dispatchEvent(new win.PointerEvent("pointermove", {
+            bubbles: true, isPrimary: true, pointerType: "mouse",
+            clientX: width * (.5 + .35 * Math.sin(t * 9)), clientY: height * (.4 + .18 * Math.cos(t * 6)),
+          }));
+        });
+        if (!letter.style.transform || play.getAttribute("aria-pressed") !== "true") throw Error("Scatter failed");
+        if (rest === disc.style.transform) throw Error("Sticker did not follow");
+        log("Scatter geometry reads: " + reads);
+        await measure("reset " + pass, 1150, t => {
+          if (t === 0) {
+            play.click();
+            win.document.dispatchEvent(new win.MouseEvent("mouseleave"));
+          }
+        });
+        if (play.getAttribute("aria-pressed") !== "false" || letter.style.transform) throw Error("Reset failed");
+      }
+      report("combined", all);
+      return;
+    }
+    if (width >= 1280) {
+      const play = find(".play-sticker");
+      play.click();
+      await measure("scatter", 1800, t => win.dispatchEvent(new win.PointerEvent("pointermove", {
+        isPrimary: true, pointerType: "mouse", clientX: width * (.5 + .35 * Math.sin(t * 9)), clientY: height * .4,
+      })));
+      if (play.getAttribute("aria-pressed") !== "true") throw Error("Scatter did not start");
+      play.click();
+      await wait(1100);
+    }
+    reads = 0;
+    await scroll("reel", 0, reel, 1300);
+    await measure("playback", 3150, () => {});
+    await scroll("about", reel, skills, 2300);
+    await scroll("skills", skills, work, 1900);
+    await scroll("work", work, career, 1700);
+    await scroll("closing", career, end, 1500);
+    if (Math.abs(win.scrollY - end) > 5) throw Error("Could not reach the footer");
+    await scroll("reverse", end, 0, 3500);
+    win.Element.prototype.getBoundingClientRect = rect;
+    report("combined", all);
+    log("Scroll geometry reads: " + reads);
+  }
+  // Exercise breakpoint changes after fonts settle, including the pages
+  // where the longer project titles and biography can expose overflow.
+  async function checkLayout() {
+    const sizes = [[320,568],[375,812],[390,844],[400,828],[430,932],[768,1024],
+      [1024,768],[1279,720],[1280,720],[1366,768],[1440,560],[1728,909]];
+    const labels = [
+      ".local-card > span > span", ".home-hero h1", ".scroll-words", ".story-receipt", ".work-stage h2",
+      ".career-list p", ".career-list li", ".closing h2", ".closing-links", ".closing-email",
+      ".page-intro h1", ".index-details", ".bio-text", ".case-section", ".case-facts",
+      ".contact-column", ".contact-row", ".project-filters", ".contact-intro h1",
+    ];
+    for (const path of ["/", "/work", "/about", "/work/anviora", "/contact"]) {
+      await new Promise(resolve => {
+        frame.onload = resolve;
+        frame.src = path + "#main-content";
+      });
+      const win = frame.contentWindow;
+      const doc = win.document;
+      await doc.fonts.ready;
+      await wait(1100);
+      const families = [...doc.fonts].filter(f => f.status === "loaded").map(f => f.family);
+      log(path + "  " + [...new Set(families)].filter(f => /Inter|Geist|Boldonse/.test(f)).join(", "));
+      const issues = new Map();
+      const flag = (label, width) => {
+        if (!issues.has(label)) issues.set(label, new Set());
+        issues.get(label).add(width);
+      };
+      for (const [width, height] of sizes) {
+        frame.width = width;
+        frame.height = height;
+        frame.style.transform = "scale(" + Math.min(1, innerHeight / height, innerWidth / width) + ")";
+        await wait(270);
+        await doc.fonts.ready;
+        const viewport = doc.documentElement.clientWidth;
+        if (doc.documentElement.scrollWidth > viewport + 1) flag("Page overflow", width);
+        // The textured letters have extra paint padding outside the word box.
+        for (const word of doc.querySelectorAll(".hero-word")) {
+          const { left, right } = word.getBoundingClientRect();
+          if (left < -1 || right > viewport + 1) flag("Hero word off screen", width);
+        }
+        if (width >= 1280) {
+          for (const line of doc.querySelectorAll(".scroll-words strong")) {
+            if (line.offsetHeight > parseFloat(win.getComputedStyle(line).lineHeight) + 1) {
+              flag("Wrap in " + line.textContent.trim(), width);
+            }
+          }
+        }
+        for (const label of labels) {
+          for (const el of doc.querySelectorAll(label)) {
+            if (!el.clientWidth || (label === ".work-stage h2" && win.getComputedStyle(el).position === "absolute")) continue;
+            if (el.scrollWidth > el.clientWidth + 2 || el.clientWidth > viewport + 2) flag(label, width);
+          }
+        }
+        const receipt = doc.querySelector(".story-receipt");
+        if (receipt) {
+          const pinned = win.getComputedStyle(receipt.parentElement).position === "sticky";
+          if (pinned) {
+            win.scrollTo(0, doc.querySelector("#About").getBoundingClientRect().top + win.scrollY + height * .94);
+            await wait(480);
+          }
+          const paper = receipt.getBoundingClientRect();
+          const objects = [...doc.querySelectorAll(".story-objects button")];
+          if (objects.length !== 4) flag("Missing props", width);
+          for (const obj of objects) {
+            const box = obj.getBoundingClientRect();
+            if (box.left < -1 || box.right > viewport + 1 || (pinned && (box.top < -1 || box.bottom > height+1))) {
+              flag("Prop overflow", width);
+            }
+            if (box.right > paper.left && box.left < paper.right && box.top < paper.bottom && box.bottom > paper.top) {
+              flag("Prop overlaps receipt", width);
+            }
+            if (pinned && win.getComputedStyle(obj).pointerEvents === "none") flag("Prop blocked", width);
+          }
+          if (pinned) win.scrollTo(0, 0);
+        }
+        if (receipt && win.getComputedStyle(receipt.parentElement).position === "sticky"
+          && receipt.offsetHeight + 16 > height) flag("Receipt too tall", width);
+        const title = doc.querySelector(".closing h2");
+        if (title && title.offsetHeight / parseFloat(win.getComputedStyle(title).lineHeight) > (width < 768 ? 4.1 : 2.1)) {
+          flag("Extra footer line", width);
+        }
+      }
+      if (!issues.size) log("Layout passed at " + sizes.length + " widths");
+      for (const [label, widths] of issues) log(label + " at " + [...widths].join(", "));
+    }
+  }
+  try {
+    if (location.hash === "#layout") await checkLayout();
+    else if (location.hash === "#story") {
+      await check(400, 828);
+      await check(1366, 768);
+    }
+    else if (["#scatter", "#pour", "#cursor"].includes(location.hash)) await check(1366, 768);
+    else {
+      if (matchMedia("(pointer: fine)").matches) await check(1366, 768);
+      await check(400, 828);
+    }
+    log("Finished");
+  } catch (error) { log(error.message); }
+</script>
