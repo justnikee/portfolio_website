@@ -69,7 +69,10 @@ export default function Work() {
     media.add("(min-width: 1280px) and (min-height: 500px) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
       const width = () => stage.clientWidth;
       // The last card enters first. Leave room on either end to see each cover in full.
-      const start = () => Math.max(-width() * .4, width() * .12 + strip.lastElementChild!.getBoundingClientRect().width - strip.offsetWidth);
+      const start = () => {
+        const last = strip.lastElementChild as HTMLElement;
+        return gsap.utils.clamp(width() * .12 - last.offsetLeft, width() * .88 - strip.offsetWidth, -width() * .4);
+      };
       const end = () => width() * 0.4;
       const timeline = gsap.timeline({
         defaults: { ease: "none" },

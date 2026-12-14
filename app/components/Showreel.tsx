@@ -38,6 +38,24 @@ function cutReel(stage: HTMLElement) {
       film.to(camera, { scale: 0.78, rotation: 4, xPercent: 6, duration: 0.55, ease: "power3.inOut" }, next - 0.26);
     }
     switch (shot.dataset.project) {
+      case "brineflip": {
+        const jar = shot.querySelector(".brineflip-jar");
+        const lid = shot.querySelector(".brineflip-lid");
+        film.fromTo(shot.querySelector(".brineflip-title"), { xPercent: -80, rotation: -12, opacity: 0 },
+          { xPercent: 0, rotation: 0, opacity: 1, duration: 0.72, ease: "expo.out" }, at + 0.23)
+          .fromTo(shot.querySelector(".brineflip-burst"), { scale: 0, rotation: -40 },
+            { scale: 1, rotation: 14, duration: 0.78, ease: "back.out(1.4)" }, at + 0.28)
+          .fromTo(jar, { yPercent: 155, rotation: -38 },
+            { yPercent: 0, rotation: 10, duration: 0.82, ease: "back.out(1.3)" }, at + 0.32)
+          .fromTo(shot.querySelector(".brineflip-slice"), { scale: 0, rotation: -180 },
+            { scale: 1, rotation: 25, duration: 0.85, ease: "back.out(2)" }, at + 0.6)
+          .to(jar, { rotation: -5, yPercent: 4, duration: 0.28, ease: "power2.in" }, at + 1.12)
+          .to(jar, { rotation: 10, yPercent: 0, duration: 0.87, ease: "elastic.out(1,0.5)" }, at + 1.4)
+          .to(lid, { yPercent: -265, rotation: -18, duration: 0.4, ease: "power2.out" }, at + 1.4)
+          .to(lid, { yPercent: 0, rotation: 0, duration: 0.43, ease: "power2.in" }, at + 1.8)
+          .to(lid, { yPercent: -35, duration: 0.1, yoyo: true, repeat: 1 }, at + 2.23);
+        break;
+      }
       case "previous-portfolio": {
         const container = shot.querySelector<HTMLElement>(".previous-leaves")!;
         film.fromTo(shot.querySelectorAll(".previous-headline span"), { yPercent: 118, rotation: 3 },

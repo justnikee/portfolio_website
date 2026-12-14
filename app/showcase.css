@@ -149,6 +149,35 @@
 .cell-ticket .passport-sheet { width: 100%; padding: 4cqmin; background: #fffefa; color: #141414; transform: none; }
 .cell-ticket .passport-sheet__title { font-size: 7cqmin; }
 .cell-ticket .passport-sheet__rule { background: #b1d11c; }
+.art-brineflip { background: #fff7e4; }
+.brineflip-hero {
+  position: absolute;
+  width: min(90cqw, 146cqh);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brineflip-title { width: 46%; height: auto; clip-path: inset(4% 0 0); }
+.brineflip-product { position: relative; width: 50%; aspect-ratio: 1; }
+.brineflip-burst { position: absolute; inset: 0; background: url(/brineflip/rosette.svg) center / contain no-repeat; }
+.brineflip-jar { position: absolute; inset: 12% 31%; }
+/* Split the original front view at the lid seam so it can pop and reseal. */
+.brineflip-jar::before, .brineflip-lid {
+  position: absolute;
+  inset: 0;
+  background: url(/brineflip/jar.webp) top center / 100% auto no-repeat;
+}
+.brineflip-jar::before { content: ""; clip-path: inset(8.5% 0 0 round 6% 6% 0 0); }
+.brineflip-lid { height: 8.6%; }
+.brineflip-slice { position: absolute; width: 17%; height: auto; left: 2%; top: 70%; }
+@container (aspect-ratio < 1.1) {
+  .brineflip-hero { flex-direction: column; width: min(90cqw, 48cqh); gap: 4cqh; }
+  .brineflip-title { width: 92%; }
+  .brineflip-product { width: 100%; }
+}
+@container (aspect-ratio >= 1.1) {
+  .brineflip-product { top: 4cqh; }
+}
 .art-vyoma { background: radial-gradient(ellipse at 70% 22%, #d0edff, #758cff 34%, #3840ee 68%, #090569); }
 .studio-stack { position: absolute; width: min(84cqw, 134cqh); aspect-ratio: 1438/824; rotate: -12deg; }
 .studio-window {

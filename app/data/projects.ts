@@ -6,6 +6,10 @@ export const projects = [
     link: "/work/anviora", label: "Case study", preview: anvioraPreviewUrl,
   },
   {
+    id: "brineflip", category: "Product", title: "Brineflip Pickle Club", meta: "Astro · Three.js · Blender",
+    image: "/brineflip/cover.webp", link: "https://brineflip-studio.vercel.app/", label: "Live site",
+  },
+  {
     id: "vyoma", category: "Studio", title: "Vyoma Studio", meta: "Astro · GSAP · Tailwind",
     image: "/vyoma-studio.png", link: "https://vyoma-studio-iota.vercel.app/", label: "Live site",
   },

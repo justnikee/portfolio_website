@@ -12,6 +12,21 @@ function Battery() {
   );
 }
 
+function BrineflipHero() {
+  return (
+    <div className="brineflip-hero">
+      <Image className="brineflip-title" src="/brineflip/title.webp" width={1158} height={768} unoptimized alt="" />
+      <div className="brineflip-product">
+        <div className="brineflip-burst" />
+        <div className="brineflip-jar">
+          <div className="brineflip-lid" />
+        </div>
+        <Image className="brineflip-slice" src="/brineflip/slice.webp" width={540} height={540} unoptimized alt="" />
+      </div>
+    </div>
+  );
+}
+
 function PreviousHero() {
   return (
     <>
@@ -43,6 +58,8 @@ export default function ProjectArt({ project, reel = false }: { project: Project
           <div className="cell-set"><Battery /><Battery /><Battery /></div>
           {reel && <div className="cell-ticket"><PassportSheet /></div>}
         </>
+      ) : project.id === "brineflip" ? (
+        reel ? <BrineflipHero /> : <Image src={project.image} alt="" fill sizes={sizes} draggable={false} />
       ) : project.id === "previous-portfolio" ? (
         reel ? <PreviousHero /> : <Image src={project.image} alt="" fill sizes={sizes} draggable={false} />
       ) : project.id === "vyoma" ? (
