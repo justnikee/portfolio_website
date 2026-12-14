@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import BlogHeader from "../components/BlogHeader";
+import { StopMusic } from "../components/ThemeMusic";
 
 type NavItem = { label: string; href: string; id?: string };
 const navItems: NavItem[] = [
@@ -163,6 +164,7 @@ function PortfolioHeader({ pathname }: { pathname: string | null }) {
       <div className="site-header__bar portfolio-container">
         <Wordmark animated={animated} onClick={event => handleNav(event, homeItem)} />
         <div className="site-header__actions">
+          <StopMusic />
           <Link href={contact ? "#message" : contactItem.href} onClick={event => handleNav(event, contactItem)} className="site-header__contact">
             {animated ? <span className="roll-label"><span>Let’s talk</span><span aria-hidden="true">Say hello ↗</span></span> : <>Let&apos;s talk <span aria-hidden="true">↗</span></>}
           </Link>

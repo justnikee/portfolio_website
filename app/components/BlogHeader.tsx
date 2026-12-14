@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { StopMusic } from './ThemeMusic'
 
 export default function BlogHeader() {
     const pathname = usePathname()
@@ -32,6 +33,7 @@ export default function BlogHeader() {
 
                     {/* Right: Actions */}
                     <div className="flex items-center gap-4">
+                        <StopMusic />
                         <Link
                             href="/"
                             className="hidden sm:block text-sm font-[outfit] text-[--ink-soft] hover:text-[--ink] transition-colors"

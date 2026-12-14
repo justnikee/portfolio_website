@@ -17,6 +17,7 @@ import Header from "./ui/Header";
 import Footer from "./ui/Footer";
 import SmoothScrolling from "./components/SmoothScroll";
 import LoadingProvider from "./components/LoadingProvider";
+import ThemeMusic from "./components/ThemeMusic";
 import CustomCursor from "./components/CustomCursor";
 import ParallaxController from "./components/ParallaxController";
 import { siteUrl, defaultSocialImage } from "./lib/site";
@@ -68,9 +69,11 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">Skip to content</a>
         <CustomCursor />
         <LoadingProvider>
-          <Header />
-          <SmoothScrolling>{children}</SmoothScrolling>
-          <Footer />
+          <ThemeMusic>
+            <Header />
+            <SmoothScrolling>{children}</SmoothScrolling>
+            <Footer />
+          </ThemeMusic>
           <ParallaxController />
         </LoadingProvider>
         <Analytics />

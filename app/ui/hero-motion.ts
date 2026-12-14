@@ -106,9 +106,9 @@ export function attachHeroMotion(
   letters: HTMLElement[],
   onChange: (value: boolean) => void,
   entrance: gsap.core.Timeline,
+  initiallyScattered: boolean,
 ) {
   const button = disc.closest("button")!;
-  const theme = stage.querySelector("audio")!;
   const desktop = window.matchMedia("(hover: hover) and (pointer: fine)");
   const sticker = stickerFollower(disc);
   let bounds = stage.getBoundingClientRect();
@@ -120,7 +120,7 @@ export function attachHeroMotion(
   let glyphs: Glyph[] = [];
   const scatter = { progress: 0 };
   const measure = () => {
-    if (scatter.progress || scattered) return;
+    if (scatter.progress) return;
     bounds = stage.getBoundingClientRect();
     top = bounds.top;
     origin = top + window.scrollY;
@@ -129,12 +129,16 @@ export function attachHeroMotion(
   let transition: gsap.core.Tween | undefined;
   let scattered = false;
   let running = false;
+  let nearby = true;
   sticker.reset(desktop.matches);
 
   // Keep the entrance layers alive while the hero is nearby. Promoting
   // every blurred glyph on the click itself costs several frames in Safari.
   const visibility = new IntersectionObserver(([entry]) => {
-    stage.toggleAttribute("data-interactive", entry.isIntersecting);
+    nearby = entry.isIntersecting;
+    stage.toggleAttribute("data-interactive", nearby);
+    if (!nearby) rest();
+    else if (scattered || scatter.progress) wake();
   }, { rootMargin: "120px 0px" });
   visibility.observe(stage);
   entrance.eventCallback("onComplete", measure);
@@ -161,16 +165,12 @@ export function attachHeroMotion(
     }
   };
   const wake = () => {
-    if (running) return;
+    if (running || !nearby) return;
     running = true;
     gsap.ticker.add(tick);
   };
   const clearLetters = () => {
     scatter.progress = 0;
-    if (theme.src) {
-      theme.pause();
-      theme.currentTime = 0;
-    }
     for (const g of glyphs) {
       g.element.style.transform = "";
       g.pushX = g.pushY = g.zoom = 0;
@@ -178,25 +178,21 @@ export function attachHeroMotion(
   };
   const toggle = (event: MouseEvent) => {
     if (dragged && event.detail > 0) return;
+    onChange(!scattered);
+  };
+  const setScattered = (active: boolean) => {
+    if (scattered === active) return;
     if (entrance.progress() < 1) entrance.progress(1);
     if (!glyphs.length) measure();
     transition?.kill();
-    scattered = !scattered;
-    // Start inside the user gesture and keep the MP3 off the initial page load.
-    if (scattered) {
-      if (!theme.src) theme.src = "/themesong.mp3";
-      theme.volume = scatter.progress;
-      void theme.play().catch(() => { /* A reset can interrupt play before the track loads. */ });
-    }
+    scattered = active;
     // A single clock drives all the delayed letters, even on a rapid reset.
     transition = gsap.to(scatter, {
       progress: scattered ? 1 : 0,
       duration: (scattered ? 1.12 : .91) * (scattered ? 1 - scatter.progress : scatter.progress),
       ease: "none",
-      onUpdate: () => { theme.volume = scatter.progress; },
       onComplete: scattered ? undefined : clearLetters,
     });
-    onChange(scattered);
     wake();
   };
 
@@ -231,28 +227,29 @@ export function attachHeroMotion(
     press = null;
     if (!desktop.matches || event.type === "pointercancel") leave();
   };
-  const reset = () => {
+  // Stop offscreen pointer work without changing the visitor's playback choice.
+  const rest = () => {
     pointer = null;
     press = null;
-    transition?.kill();
-    clearLetters();
-    if (scattered) onChange(false);
-    scattered = false;
     gsap.ticker.remove(tick);
     running = false;
     sticker.reset(desktop.matches);
   };
   const resize = () => {
-    reset();
+    rest();
+    transition?.kill();
+    clearLetters();
     if (entrance.progress() === 1) measure();
-  };
-  const visibilityChange = () => {
-    if (document.hidden && (scattered || scatter.progress)) reset();
+    if (scattered) {
+      scatter.progress = 1;
+      wake();
+    }
   };
   const scroll = () => {
     const previous = top;
     top = origin - window.scrollY;
-    if (top + bounds.height <= 0 && (running || pointer)) reset();
+    if (top + bounds.height <= 0 && (running || pointer)) rest();
+    else if (scattered && top + bounds.height > 0 && !running) wake();
     else if (pointer) {
       // Let the paper move away with the type when the reel takes over.
       pointer.y += (previous - top) * .65;
@@ -261,6 +258,12 @@ export function attachHeroMotion(
     }
   };
 
+  if (initiallyScattered) {
+    entrance.progress(1);
+    scattered = true;
+    scatter.progress = 1;
+    wake();
+  }
   button.addEventListener("click", toggle);
   button.addEventListener("pointerdown", down);
   window.addEventListener("pointermove", move, { passive: true });
@@ -270,9 +273,8 @@ export function attachHeroMotion(
   window.addEventListener("resize", resize);
   window.addEventListener("blur", leave);
   document.addEventListener("mouseleave", leave);
-  document.addEventListener("visibilitychange", visibilityChange);
   desktop.addEventListener("change", resize);
-  return () => {
+  const destroy = () => {
     button.removeEventListener("click", toggle);
     button.removeEventListener("pointerdown", down);
     window.removeEventListener("pointermove", move);
@@ -282,13 +284,15 @@ export function attachHeroMotion(
     window.removeEventListener("resize", resize);
     window.removeEventListener("blur", leave);
     document.removeEventListener("mouseleave", leave);
-    document.removeEventListener("visibilitychange", visibilityChange);
     desktop.removeEventListener("change", resize);
     entrance.eventCallback("onComplete", null);
     document.fonts.removeEventListener("loadingdone", remeasure);
     visibility.disconnect();
     stage.removeAttribute("data-interactive");
-    reset();
+    rest();
+    transition?.kill();
+    clearLetters();
     disc.style.transform = "";
   };
+  return { setScattered, destroy };
 }

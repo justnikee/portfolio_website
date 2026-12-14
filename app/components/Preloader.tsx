@@ -1,9 +1,8 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import LocalTime from "./LocalTime";
 
 type Props = { onReveal: () => void; onComplete: () => void };
 const entryKey = "portfolio-entered";
@@ -50,10 +49,19 @@ function EntrySeal() {
 export default function Preloader({ onReveal, onComplete }: Props) {
   const panel = useRef<HTMLDialogElement>(null);
   const number = useRef<HTMLSpanElement>(null);
-  const [ready, setReady] = useState(false);
-  const exiting = useRef(false);
+  const exitFallback = useRef<number | undefined>(undefined);
 
-  const { contextSafe } = useGSAP(() => {
+  const enter = () => {
+    const dialog = panel.current;
+    if (!dialog || dialog.hasAttribute("data-exiting")) return;
+    try { sessionStorage.setItem(entryKey, "yes"); } catch { /* Storage is optional */ }
+    dialog.setAttribute("data-exiting", "");
+    onReveal();
+    // Never leave the page locked if a browser suppresses the CSS animation.
+    exitFallback.current = window.setTimeout(onComplete, 1000);
+  };
+
+  useGSAP(() => {
     let skip = window.location.hash !== "" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     try { skip ||= sessionStorage.getItem(entryKey) === "yes"; } catch { /* Private browsing */ }
     if (skip) {
@@ -73,75 +81,52 @@ export default function Preloader({ onReveal, onComplete }: Props) {
       ink.style.transform = `scaleX(${progress.value / 100})`;
     };
 
-    gsap.from(".entry-letter", {
-      yPercent: 110, rotation: 7, stagger: .036, duration: .73, ease: "expo.out", clearProps: "transform",
-    });
-    gsap.from(".entry-seal", { scale: 0, rotation: -42, duration: .65, delay: .4, ease: "back.out(1.75)" });
-
     // The counter and the printed scale share the same font-readiness gate.
-    const count = gsap.timeline({ onComplete: () => setReady(true) })
+    const count = gsap.timeline()
       .to(progress, { value: 90, duration: .9, ease: "power1.inOut", onUpdate: update })
       .addPause("fonts")
-      .to(progress, { value: 100, duration: .23, ease: "power1.out", onUpdate: update });
-    const finish = () => {
-      if (!active) return;
-      count.removePause("fonts");
-      if (count.paused()) count.play();
+      .to(progress, { value: 100, duration: .23, ease: "power1.out", onUpdate: update })
+      .call(enter, [], "+=.18");
+    // Start the rising letters at their final font metrics. Don't swap faces
+    // halfway up the mask on a cold connection.
+    let release: number | undefined;
+    const showName = () => {
+      if (!active || release !== undefined) return;
+      dialog.setAttribute("data-lettering", "");
+      release = window.setTimeout(() => {
+        count.removePause("fonts");
+        if (count.paused()) count.play();
+      }, 820);
     };
-    const fallback = window.setTimeout(finish, 2500);
+    const fallback = window.setTimeout(showName, 1200);
     Promise.allSettled([document.fonts.load("80px Boldonse"), document.fonts.load('700 16px "Geist Mono Variable"')])
-      .then(finish);
+      .then(showName);
     return () => {
       active = false;
       clearTimeout(fallback);
+      clearTimeout(release);
+      clearTimeout(exitFallback.current);
+      dialog.removeAttribute("data-lettering");
       dialog.close();
     };
   }, { scope: panel });
 
-  const enter = contextSafe(() => {
-    if (exiting.current) return;
-    exiting.current = true;
-    try { sessionStorage.setItem(entryKey, "yes"); } catch { /* Storage is optional */ }
-    gsap.timeline({ onComplete })
-      .to(".entry-seal", { scale: 1.14, rotation: 16, duration: .18, ease: "power2.out", overwrite: true })
-      .to(".entry-sheet, .entry-lining", {
-        yPercent: -108, stagger: { each: .09, from: "end" }, duration: .72, ease: "power3.inOut",
-      }, .04)
-      .call(onReveal, [], .32);
-  });
-
   return (
-    <dialog ref={panel} className="entry-panel" aria-label="Enter Nikhil’s portfolio" data-lenis-prevent
+    <dialog ref={panel} className="entry-panel" aria-label="Loading Nikhil’s portfolio" data-lenis-prevent
+      onClick={enter}
       onCancel={event => { event.preventDefault(); enter(); }}
-      onKeyDown={event => { if (event.key === "Enter") enter(); }}>
-      <div className="entry-lining" />
+      onKeyDown={event => { if (event.key === "Enter" || event.key === " ") enter(); }}>
+      <div className="entry-lining" onAnimationEnd={onComplete} />
       <div className="entry-sheet">
-        <div className="entry-meta">
-          <span>
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              {[0, 30, 60, 90, 120, 150].map(angle =>
-                <path key={angle} d="M16 0V32" stroke="currentColor" strokeWidth="4" transform={`rotate(${angle} 16 16)`} />)}
-            </svg>
-            Portfolio
-          </span>
-          <span><span className="entry-city">Chandigarh, IN</span><LocalTime /></span>
-        </div>
-        <div className="entry-center">
-          <div className="entry-name" aria-hidden="true">
-            {["NIKHIL", "THAKUR"].map(name => (
-              <div className="entry-row" key={name}>
-                {Array.from(name, (letter, i) => <span key={i} className="entry-letter">{letter}</span>)}
-              </div>
-            ))}
-            <EntrySeal />
-          </div>
-          <button type="button" className="entry-button" data-ready={ready} onClick={enter}
-            aria-label={ready ? "Enter" : "Skip loading animation"}>
-            <span className="roll-label"><span>Skip</span><span>Enter</span></span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-              <path d="M21 4V15H3M10 8L3 15L10 22" />
-            </svg>
-          </button>
+        <div className="entry-name" aria-hidden="true">
+          {["NIKHIL", "THAKUR"].map((name, row) => (
+            <div className="entry-row" key={name}>
+              {Array.from(name, (letter, i) => (
+                <span key={i} className="entry-letter" style={{ animationDelay: `${100 + (row * 6 + i) * 32}ms` }}>{letter}</span>
+              ))}
+            </div>
+          ))}
+          <EntrySeal />
         </div>
         <div className="entry-progress" aria-hidden="true">
           <span><span ref={number}>000</span>%</span>

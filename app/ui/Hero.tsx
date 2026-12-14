@@ -1,9 +1,10 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useLoading } from "../components/LoadingProvider";
+import { useThemeMusic } from "../components/ThemeMusic";
 import PlaySticker from "../components/PlaySticker";
 import LocalTime from "../components/LocalTime";
 import { attachHeroMotion } from "./hero-motion";
@@ -36,7 +37,13 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const sticker = useRef<HTMLSpanElement>(null);
   const clock = useRef<HTMLButtonElement>(null);
-  const [scattered, setScattered] = useState(false);
+  const { scattered, setScattered } = useThemeMusic();
+  const motion = useRef<ReturnType<typeof attachHeroMotion> | null>(null);
+  const active = useRef(scattered);
+  useLayoutEffect(() => {
+    active.current = scattered;
+    motion.current?.setScattered(scattered);
+  }, [scattered]);
   const [clockOpen, setClockOpen] = useState(false);
   const { isLoading } = useLoading();
 
@@ -82,7 +89,12 @@ export default function Hero() {
       const entrance = gsap.timeline()
         .from(letters, { opacity: 0, yPercent: 38, duration: .58, stagger: { amount: .32, from: "end" }, ease: "power3.out", clearProps: "transform,opacity" })
         .from(disc.firstElementChild, { scale: .3, opacity: 0, duration: .6, ease: "back.out(1.6)", clearProps: "transform,opacity" }, .22);
-      return attachHeroMotion(stage, disc, letters, setScattered, entrance);
+      const scene = attachHeroMotion(stage, disc, letters, setScattered, entrance, active.current);
+      motion.current = scene;
+      return () => {
+        scene.destroy();
+        motion.current = null;
+      };
     });
     return () => mm.revert();
   }, { dependencies: [isLoading], revertOnUpdate: true, scope: root });
@@ -90,7 +102,6 @@ export default function Hero() {
   return (
     <section ref={root} id="home-hero" className="home-hero">
       <HeroType />
-      <audio preload="none" loop />
       <button type="button" className="play-sticker" aria-label={scattered ? "Reassemble letters and stop music" : "Scatter letters and play music"}
         aria-pressed={scattered}>
         <span ref={sticker} className="disc-position"><span className="block"><PlaySticker scattered={scattered} /></span></span>
