@@ -90,7 +90,8 @@ export default function Hero() {
   return (
     <section ref={root} id="home-hero" className="home-hero">
       <HeroType />
-      <button type="button" className="play-sticker" aria-label={scattered ? "Reassemble letters" : "Scatter letters"}
+      <audio preload="none" loop />
+      <button type="button" className="play-sticker" aria-label={scattered ? "Reassemble letters and stop music" : "Scatter letters and play music"}
         aria-pressed={scattered}>
         <span ref={sticker} className="disc-position"><span className="block"><PlaySticker scattered={scattered} /></span></span>
       </button>

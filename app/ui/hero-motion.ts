@@ -108,6 +108,7 @@ export function attachHeroMotion(
   entrance: gsap.core.Timeline,
 ) {
   const button = disc.closest("button")!;
+  const theme = stage.querySelector("audio")!;
   const desktop = window.matchMedia("(hover: hover) and (pointer: fine)");
   const sticker = stickerFollower(disc);
   let bounds = stage.getBoundingClientRect();
@@ -166,6 +167,10 @@ export function attachHeroMotion(
   };
   const clearLetters = () => {
     scatter.progress = 0;
+    if (theme.src) {
+      theme.pause();
+      theme.currentTime = 0;
+    }
     for (const g of glyphs) {
       g.element.style.transform = "";
       g.pushX = g.pushY = g.zoom = 0;
@@ -177,11 +182,18 @@ export function attachHeroMotion(
     if (!glyphs.length) measure();
     transition?.kill();
     scattered = !scattered;
+    // Start inside the user gesture and keep the MP3 off the initial page load.
+    if (scattered) {
+      if (!theme.src) theme.src = "/themesong.mp3";
+      theme.volume = scatter.progress;
+      void theme.play().catch(() => { /* A reset can interrupt play before the track loads. */ });
+    }
     // A single clock drives all the delayed letters, even on a rapid reset.
     transition = gsap.to(scatter, {
       progress: scattered ? 1 : 0,
       duration: (scattered ? 1.12 : .91) * (scattered ? 1 - scatter.progress : scatter.progress),
       ease: "none",
+      onUpdate: () => { theme.volume = scatter.progress; },
       onComplete: scattered ? undefined : clearLetters,
     });
     onChange(scattered);
@@ -234,6 +246,9 @@ export function attachHeroMotion(
     reset();
     if (entrance.progress() === 1) measure();
   };
+  const visibilityChange = () => {
+    if (document.hidden && (scattered || scatter.progress)) reset();
+  };
   const scroll = () => {
     const previous = top;
     top = origin - window.scrollY;
@@ -255,6 +270,7 @@ export function attachHeroMotion(
   window.addEventListener("resize", resize);
   window.addEventListener("blur", leave);
   document.addEventListener("mouseleave", leave);
+  document.addEventListener("visibilitychange", visibilityChange);
   desktop.addEventListener("change", resize);
   return () => {
     button.removeEventListener("click", toggle);
@@ -266,6 +282,7 @@ export function attachHeroMotion(
     window.removeEventListener("resize", resize);
     window.removeEventListener("blur", leave);
     document.removeEventListener("mouseleave", leave);
+    document.removeEventListener("visibilitychange", visibilityChange);
     desktop.removeEventListener("change", resize);
     entrance.eventCallback("onComplete", null);
     document.fonts.removeEventListener("loadingdone", remeasure);
