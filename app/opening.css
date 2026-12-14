@@ -42,7 +42,9 @@ body:has(.home-header[data-theme="light"]) .home-hero {
 .home-header :focus-visible, .home-hero :focus-visible, .entry-panel :focus-visible { outline-color: currentColor; }
 
 /* First visit */
-html:has(.entry-panel[open]) { overflow: hidden; }
+html[data-intro], html:has(.entry-panel[open]) { overflow: hidden; }
+/* Show the server-rendered sheet before React promotes it to a modal. */
+html[data-intro] .entry-panel:not([open]) { display: block; z-index: 10000; }
 .entry-panel {
   position: fixed;
   inset: 0;

@@ -21,6 +21,7 @@ import ThemeMusic from "./components/ThemeMusic";
 import CustomCursor from "./components/CustomCursor";
 import ParallaxController from "./components/ParallaxController";
 import { siteUrl, defaultSocialImage } from "./lib/site";
+import { prepareIntro } from "./lib/intro";
 
 const displayFont = localFont({ src: "./fonts/Neue Helvetica W04 89 Cm Heavy.woff2", variable: "--font-display", display: "swap", adjustFontFallback: "Arial" });
 const bodyFont = localFont({ src: "./fonts/Outfit-VariableFont_wght.woff2", variable: "--font-body", weight: "100 900", display: "swap", adjustFontFallback: "Arial" });
@@ -64,7 +65,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
+    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: prepareIntro }} />
+      </head>
       <body className={`antialiased`}>
         <a href="#main-content" className="skip-link">Skip to content</a>
         <CustomCursor />

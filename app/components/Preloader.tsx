@@ -3,9 +3,9 @@
 import { useId, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { entryKey } from "../lib/intro";
 
 type Props = { onReveal: () => void; onComplete: () => void };
-const entryKey = "portfolio-entered";
 
 function EntrySeal() {
   const id = useId().replace(/:/g, "");
@@ -55,6 +55,7 @@ export default function Preloader({ onReveal, onComplete }: Props) {
     const dialog = panel.current;
     if (!dialog || dialog.hasAttribute("data-exiting")) return;
     try { sessionStorage.setItem(entryKey, "yes"); } catch { /* Storage is optional */ }
+    document.documentElement.removeAttribute("data-intro");
     dialog.setAttribute("data-exiting", "");
     onReveal();
     // Never leave the page locked if a browser suppresses the CSS animation.
@@ -62,9 +63,7 @@ export default function Preloader({ onReveal, onComplete }: Props) {
   };
 
   useGSAP(() => {
-    let skip = window.location.hash !== "" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    try { skip ||= sessionStorage.getItem(entryKey) === "yes"; } catch { /* Private browsing */ }
-    if (skip) {
+    if (!document.documentElement.hasAttribute("data-intro")) {
       onComplete();
       return;
     }
