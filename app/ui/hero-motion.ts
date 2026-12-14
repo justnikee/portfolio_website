@@ -195,7 +195,7 @@ export function attachHeroMotion(
     if (press && Math.hypot(x - press.x, y - press.y) > 6) dragged = true;
     if (!desktop.matches && !press) return;
     // Let the sticker settle back while the header logo decodes.
-    if (y < 0 || y > bounds.height || (event.target instanceof Element && event.target.closest(".wordmark-link, .song-card, .local-card"))) {
+    if (y < 0 || y > bounds.height || (event.target instanceof Element && event.target.closest(".wordmark-link"))) {
       leave();
       return;
     }
