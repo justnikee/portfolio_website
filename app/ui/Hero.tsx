@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { useLoading } from "../components/LoadingProvider";
 import PlaySticker from "../components/PlaySticker";
 import LocalTime from "../components/LocalTime";
+import SpotifyEmbed from "../components/SpotifyEmbed";
 import { attachHeroMotion } from "./hero-motion";
 
 const lines = ["Based in Chandigarh.", "Frontend developer by trade.", "Building Anviora.", "Nikhil Thakur."];
@@ -35,22 +36,19 @@ const HeroType = memo(function HeroType() {
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const sticker = useRef<HTMLSpanElement>(null);
-  const clock = useRef<HTMLButtonElement>(null);
   const [scattered, setScattered] = useState(false);
   const [clockOpen, setClockOpen] = useState(false);
   const { isLoading } = useLoading();
 
-  // Keep the fixed clock clear of links as they pass through its corner.
+  // Tuck each card away when a link or playback control passes through its corner.
   useEffect(() => {
-    const card = clock.current!;
-    const links = document.querySelectorAll(".story-link, .career-list a, .closing-links");
-    let observer: IntersectionObserver;
-    const watchCorner = () => {
-      observer?.disconnect();
+    const cards = root.current!.querySelectorAll<HTMLElement>(".local-card, .song-card");
+    const links = document.querySelectorAll(".story-link, .career-list a, .closing-links, .reel-control, .work-all");
+    const watchCorner = (card: HTMLElement) => {
       const covered = new Set<Element>();
       const top = Math.max(0, card.offsetTop - 20);
       const right = document.documentElement.clientWidth - card.offsetLeft - card.offsetWidth;
-      observer = new IntersectionObserver(entries => {
+      const observer = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) covered.add(entry.target);
           else covered.delete(entry.target);
@@ -58,12 +56,17 @@ export default function Hero() {
         card.toggleAttribute("data-tucked", covered.size > 0);
       }, { rootMargin: `-${top}px ${-right}px 24px ${-card.offsetLeft}px` });
       links.forEach(link => observer.observe(link));
+      return observer;
     };
-    watchCorner();
-    window.addEventListener("resize", watchCorner);
+    let observers = Array.from(cards, watchCorner);
+    const resize = () => {
+      observers.forEach(observer => observer.disconnect());
+      observers = Array.from(cards, watchCorner);
+    };
+    window.addEventListener("resize", resize);
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", watchCorner);
+      observers.forEach(observer => observer.disconnect());
+      window.removeEventListener("resize", resize);
     };
   }, []);
 
@@ -94,10 +97,11 @@ export default function Hero() {
         aria-pressed={scattered}>
         <span ref={sticker} className="disc-position"><span className="block"><PlaySticker scattered={scattered} /></span></span>
       </button>
-      <button ref={clock} type="button" className="local-card" aria-pressed={clockOpen}
+      <button type="button" className="local-card" aria-pressed={clockOpen}
         onClick={() => setClockOpen(!clockOpen)} onBlur={() => setClockOpen(false)}>
         <span><LocalTime /><strong>Chandigarh,<br />India</strong></span>
       </button>
+      <SpotifyEmbed />
     </section>
   );
 }

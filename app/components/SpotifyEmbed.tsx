@@ -1,31 +1,76 @@
-import React from "react";
+"use client";
 
-const TRACK_ID = "7tbzPLKvG08lwU6h33wSso";
+import { useEffect, useRef, useState } from "react";
+import { SpotifyMark, useNowPlaying } from "./NowPlaying";
 
-const SpotifyMark = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0Zm5.5 17.32c-.21.34-.66.45-1 .24-2.74-1.67-6.19-2.05-10.25-1.13-.39.09-.78-.15-.87-.54-.09-.39.15-.78.54-.87 4.44-1.01 8.26-.58 11.33 1.3.34.21.45.66.25 1Zm1.47-3.27c-.27.42-.83.56-1.25.29-3.13-1.93-7.91-2.49-11.62-1.36-.47.14-.97-.12-1.11-.59-.14-.47.12-.97.59-1.11 4.24-1.29 9.51-.66 13.11 1.55.42.26.56.82.29 1.22Zm.13-3.41C15.05 8.36 8.7 8.13 5.03 9.25c-.56.17-1.16-.15-1.33-.71-.17-.56.15-1.16.71-1.33 4.22-1.28 11.24-1.03 15.68 1.6.51.3.67.96.37 1.46-.3.5-.96.67-1.46.37Z" />
-  </svg>
-);
+const onRepeat = { id: "7tbzPLKvG08lwU6h33wSso", title: "Stitches", artist: "good problem" };
 
-const SpotifyEmbed = () => {
+export default function SpotifyEmbed() {
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const minimize = useRef<HTMLButtonElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [open, setOpen] = useState(false);
+  // Freeze the track until the visitor closes the player, even while minimized.
+  const data = useNowPlaying(!loaded);
+  const id = data?.songUrl?.match(/^https:\/\/open\.spotify\.com\/track\/([a-zA-Z0-9]{22})(?:[?#]|$)/)?.[1];
+  const track = id && data?.title ? { id, title: data.title, artist: data.artist, art: data.albumImageUrl } : onRepeat;
+  const label = loaded ? "Your player" : track === onRepeat ? "On repeat" : data?.isPlaying ? "Now playing" : "Last played";
+
+  function collapse(stop = false) {
+    setOpen(false);
+    if (stop) setLoaded(false);
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    minimize.current?.focus({ preventScroll: true });
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") collapse();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
   return (
-    <div className="max-w-[320px]">
-      <span className="eyebrow mb-3 flex items-center gap-2">
-        <SpotifyMark /> On repeat
-      </span>
-      <iframe
-        title="Spotify track player"
-        style={{ borderRadius: 12 }}
-        src={`https://open.spotify.com/embed/track/${TRACK_ID}?utm_source=generator&theme=0`}
-        width="100%"
-        height="152"
-        frameBorder="0"
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        loading="lazy"
-      />
+    <div className="song-card" ref={root} data-open={open}>
+      <button className="song-cover" ref={trigger} type="button" hidden={open}
+        aria-expanded={open} aria-controls="song-player"
+        aria-label={`Open Spotify player for ${track.title}${track.artist ? " by " + track.artist : ""}`}
+        onClick={() => { setLoaded(true); setOpen(true); }}>
+        <span className="song-label"><SpotifyMark /><span>{label}</span></span>
+        <span className="song-info">
+          {"art" in track && track.art ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={track.art} alt="" width={44} height={44} />
+          ) : <span className="song-disc" aria-hidden="true">♫</span>}
+          <span className="song-copy"><strong>{track.title}</strong><span>{track.artist}</span></span>
+          <span className="song-play" aria-hidden="true">▶</span>
+        </span>
+      </button>
+      <div className="song-player" id="song-player" hidden={!open}>
+        <div className="song-controls">
+          <a href={`https://open.spotify.com/track/${track.id}`} target="_blank" rel="noopener noreferrer">
+            <SpotifyMark /> Open Spotify ↗
+          </a>
+          <button ref={minimize} type="button" aria-label="Minimize player" onClick={() => collapse()}>−</button>
+          <button type="button" aria-label="Stop and close player" onClick={() => collapse(true)}>×</button>
+        </div>
+        {loaded && <iframe
+          title={`Spotify player for ${track.title}`}
+          src={`https://open.spotify.com/embed/track/${track.id}?theme=0`}
+          width="100%" height="152"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        />}
+      </div>
     </div>
   );
-};
-
-export default SpotifyEmbed;
+}
