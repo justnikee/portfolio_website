@@ -12,12 +12,16 @@ export default function ScrollWords({ lines }: { lines: string[] }) {
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(heading.current!.querySelectorAll("span"), { opacity: 0.2 }, {
+      const element = heading.current!;
+      // CSS keeps unreached words dim even when ScrollTrigger refreshes.
+      element.setAttribute("data-reveal-words", "");
+      gsap.to(element.querySelectorAll("span"), {
         opacity: 1, ease: "none", stagger: 0.25, duration: 0.5,
         scrollTrigger: {
-          trigger: heading.current, start: "top 90%", end: "bottom 70%", scrub: 0.2,
+          trigger: element, start: "top 90%", end: "bottom 70%", scrub: 0.2,
         },
       });
+      return () => element.removeAttribute("data-reveal-words");
     });
     return () => media.revert();
   }, { scope: heading });

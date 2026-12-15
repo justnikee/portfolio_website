@@ -12,6 +12,7 @@
   font: 400 var(--headline)/var(--headline-leading) var(--display);
 }
 .scroll-words strong { display: block; font-weight: inherit; }
+.scroll-words[data-reveal-words] span { opacity: .2; }
 .story-stage {
   display: flex;
   flex-direction: column;
