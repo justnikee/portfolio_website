@@ -80,7 +80,7 @@ const Social = () => {
     <section className="cv-auto no-js-visible">
       <h2 className="section-heading">{socialSectionConfig.title}</h2>
 
-      <div className="grid grid-cols-1 border-b max-sm:divide-y sm:grid-cols-2 sm:[&>:nth-child(even)]:border-l sm:[&>:nth-child(n+3)]:border-t">
+      <div className="grid grid-cols-1 max-sm:divide-y sm:grid-cols-2 sm:[&>:nth-child(even)]:border-l sm:[&>:nth-child(n+3)]:border-t">
         {sortedSocials.map((social) => {
           const isCopyAction = social.action === "copy";
 

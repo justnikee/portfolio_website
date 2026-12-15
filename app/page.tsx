@@ -18,6 +18,7 @@ import { projectsConfig, projectsSectionConfig } from "@/config/projects";
 import { sectionNotes } from "@/config/section-notes";
 import { siteConfig } from "@/config/site";
 import { referenceSnapshot } from "@/lib/reference-snapshot";
+import { cn } from "@/lib/utils";
 import type { SectionId } from "@/config/types";
 import type { ReactElement } from "react";
 import { Suspense } from "react";
@@ -98,9 +99,9 @@ export default function Home() {
     <>
       <main
         id="main-content"
-        className="relative flex min-h-dvh flex-col gap-y-6 overflow-x-clip bg-background pt-0 min-[72rem]:overflow-x-visible"
+        className="relative flex min-h-dvh flex-col overflow-x-clip bg-background pt-0 min-[72rem]:overflow-x-visible"
       >
-        <div id="hero" className="bg-background scroll-mt-20">
+        <div id="hero" className="mb-6 bg-background scroll-mt-20">
           <ProfileBanner />
           <Hero />
         </div>
@@ -127,12 +128,14 @@ export default function Home() {
               renderSection!()
             );
           const note = sectionNotes[sectionId];
+          // The next heading closes these grids so their column dividers meet it.
+          const flushBottom = sectionId === "socials" || sectionId === "components";
 
           return (
             <div
               key={sectionId}
               id={sectionId}
-              className="relative bg-background scroll-mt-20"
+              className={cn("relative bg-background scroll-mt-20", !flushBottom && "mb-6 last:mb-0")}
             >
               {note && <SideNote side={note.side} data-section={sectionId}>{note.text}</SideNote>}
               {content}

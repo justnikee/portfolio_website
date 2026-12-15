@@ -416,9 +416,10 @@ simple: **one border per edge, one mechanism per element.**
 
 - The shell in `app/layout.tsx` owns the centered column and its vertical
   borders. The home page owns the bottom blur and PixelDissolve.
-- On the homepage, use a 24px gap between sections. The heading band owns
-  the top divider. Only sections without a heading, like the calendar and
-  bookshelf, draw their own top rule. Keep row separators inside their lists.
+- The homepage keeps 24px between sections except after the Socials and
+  Components grids. Their column dividers meet the next heading's top rule
+  directly, without a gap or a second border. Sections without a heading,
+  like the calendar and bookshelf, draw their own top rule.
 - `.section-heading` in `app/globals.css` already declares
   `border-y border-dashed`. An element using that class must not also carry
   `border-t` or `border-b`.
