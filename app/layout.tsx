@@ -1,51 +1,83 @@
-import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { BottomNav } from "@/components/landing/bottom-nav";
+import { BackToTop } from "@/components/shared/back-to-top";
+import { FrameGutters } from "@/components/shared/frame-gutters";
+import { PostHogProvider } from "@/components/shared/posthog-provider";
+import { SiteHeader } from "@/components/shared/site-header";
+import { ThemeProvider } from "@/components/shared/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { heroConfig } from "@/config/hero";
+import { siteConfig } from "@/config/site";
+import { socialsConfig } from "@/config/socials";
+import { cn } from "@/lib/utils";
+import { Metadata, Viewport } from "next";
+import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import "./portfolio.css";
-import "@fontsource/boldonse/latin-400.css";
-import "@fontsource-variable/geist-mono";
-import "@fontsource-variable/inter";
-import "./opening.css";
-import "./showcase.css";
-import "./story.css";
-import "./closing.css";
-import "./pages.css";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
-import Header from "./ui/Header";
-import Footer from "./ui/Footer";
-import SmoothScrolling from "./components/SmoothScroll";
-import LoadingProvider from "./components/LoadingProvider";
-import ThemeMusic from "./components/ThemeMusic";
-import CustomCursor from "./components/CustomCursor";
-import ParallaxController from "./components/ParallaxController";
-import { siteUrl, defaultSocialImage } from "./lib/site";
-import { prepareIntro } from "./lib/intro";
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#141414" },
+  ],
+};
 
-const displayFont = localFont({ src: "./fonts/Neue Helvetica W04 89 Cm Heavy.woff2", variable: "--font-display", display: "swap", adjustFontFallback: "Arial" });
-const bodyFont = localFont({ src: "./fonts/Outfit-VariableFont_wght.woff2", variable: "--font-body", weight: "100 900", display: "swap", adjustFontFallback: "Arial" });
+const DmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(siteConfig.meta.url),
   title: {
-    default: "Nikhil Thakur — Developer & Product Builder",
-    template: "%s | Nikhil Thakur",
+    default: siteConfig.meta.title,
+    template: siteConfig.meta.titleTemplate,
   },
-  description:
-    "Frontend developer building full-stack products. Explore Nikhil Thakur’s web projects, commerce experience, and independent battery digital product passport platform.",
+  description: siteConfig.meta.description,
+  keywords: siteConfig.meta.keywords,
+  authors: siteConfig.meta.authors,
+  creator: siteConfig.meta.creator,
+  publisher: siteConfig.meta.publisher,
+  classification: siteConfig.meta.classification,
+  category: siteConfig.meta.category,
+  alternates: {
+    canonical: siteConfig.meta.url,
+  },
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: "/",
-    siteName: "Nikhil Thakur",
-    images: [{ url: defaultSocialImage, width: 1200, height: 630, alt: "Nikhil Thakur — Developer & Product Builder" }],
+    locale: siteConfig.meta.locale,
+    url: siteConfig.meta.url,
+    title: siteConfig.meta.title,
+    description: siteConfig.meta.description,
+    siteName: siteConfig.meta.shortTitle,
   },
   twitter: {
     card: "summary_large_image",
-    images: [defaultSocialImage],
+    title: siteConfig.meta.title,
+    description: siteConfig.meta.description,
+    creator: siteConfig.meta.twitterCreator,
   },
-  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
+  icons: {
+    icon: siteConfig.meta.icon,
+    shortcut: siteConfig.meta.icon,
+    apple: siteConfig.meta.appleIcon,
+  },
   robots: {
     index: true,
     follow: true,
@@ -57,6 +89,43 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: {
+    google: siteConfig.meta.googleVerification || undefined,
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteConfig.meta.url}/#website`,
+      url: siteConfig.meta.url,
+      name: siteConfig.meta.title,
+      description: siteConfig.meta.description,
+      publisher: {
+        "@id": `${siteConfig.meta.url}/#person`,
+      },
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteConfig.meta.url}/#person`,
+      name: siteConfig.personal.fullName,
+      alternateName: ["justnikee", "@nxkeeyy"],
+      url: siteConfig.meta.url,
+      jobTitle: "Frontend Developer",
+      worksFor: { "@type": "Organization", name: "Cybergineer Solutions" },
+      homeLocation: { "@type": "Place", name: siteConfig.personal.location.label },
+      description: heroConfig.description,
+      knowsAbout: ["Next.js", "React", "TypeScript", "Prisma", "Supabase", "Tailwind CSS", "Astro", "Three.js", "GSAP"],
+      sameAs: socialsConfig.flatMap((profile) =>
+        profile.enabled !== false && profile.action === "external" && profile.href
+          ? [profile.href]
+          : [],
+      ),
+      image: `${siteConfig.meta.url}${siteConfig.personal.avatar.src}`,
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -65,23 +134,54 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={cn(
+        "bg-background font-sans",
+        DmSans.variable,
+        instrumentSerif.variable,
+      )}
+      suppressHydrationWarning
+    >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: prepareIntro }} />
+        <link
+          rel="alternate"
+          type="text/plain"
+          title="LLMs.txt"
+          href="/llms.txt"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
       </head>
-      <body className={`antialiased`}>
-        <a href="#main-content" className="skip-link">Skip to content</a>
-        <CustomCursor />
-        <LoadingProvider>
-          <ThemeMusic>
-            <Header />
-            <SmoothScrolling>{children}</SmoothScrolling>
-            <Footer />
-          </ThemeMusic>
-          <ParallaxController />
-        </LoadingProvider>
-        <Analytics />
-        <SpeedInsights />
+      <body
+        className={`${geistMono.variable} antialiased`}
+      >
+        <noscript>
+          <style>{`.no-js-visible { opacity: 1 !important; transform: none !important; filter: none !important; stroke-dashoffset: 0 !important; stroke-dasharray: none !important; }`}</style>
+        </noscript>
+        <ThemeProvider>
+          <TooltipProvider>
+            <PostHogProvider>
+              <div data-site-chrome="" className="contents">
+                <SiteHeader />
+                <FrameGutters />
+              </div>
+              <div data-site-frame="" className="relative mx-auto w-full max-w-[var(--frame-max-w)]">
+                <div data-site-surface="" className="relative w-full border-x bg-muted/20">
+                  {children}
+                </div>
+                <div data-site-chrome="" className="contents">
+                  <BottomNav />
+                  <BackToTop />
+                </div>
+              </div>
+            </PostHogProvider>
+          </TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

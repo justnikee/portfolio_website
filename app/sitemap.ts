@@ -1,32 +1,42 @@
-import type { MetadataRoute } from 'next'
-import { getPublishedPosts } from '@/app/lib/public-posts'
-import { siteUrl } from '@/app/lib/site'
+import { getEnabledComponents } from "@/config/components";
+import { projectsConfig } from "@/config/projects";
+import { siteConfig } from "@/config/site";
+import { MetadataRoute } from "next";
 
-export const revalidate = 60
+export default function sitemap(): MetadataRoute.Sitemap {
+  const baseEntries: MetadataRoute.Sitemap = siteConfig.meta.sitemap.map(
+    (item) => ({
+      ...item,
+    }),
+  );
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const pages: MetadataRoute.Sitemap = [
-        { url: siteUrl, changeFrequency: 'monthly', priority: 1 },
-        { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.8 },
-        { url: `${siteUrl}/contact`, changeFrequency: 'monthly', priority: 0.8 },
-        { url: `${siteUrl}/work`, changeFrequency: 'monthly', priority: 0.9 },
-        { url: `${siteUrl}/work/anviora`, changeFrequency: 'monthly', priority: 0.9 },
-        { url: `${siteUrl}/posts`, changeFrequency: 'weekly', priority: 0.9 },
-    ]
-    try {
-        const posts = await getPublishedPosts()
-        return [...pages, ...posts.map(post => {
-            const modified = new Date(post.updated_at)
-            return {
-                url: `${siteUrl}/posts/${encodeURIComponent(post.slug)}`,
-                ...(!Number.isNaN(modified.getTime()) ? { lastModified: modified } : {}),
-                changeFrequency: 'monthly' as const,
-                priority: 0.8,
-            }
-        })]
-    } catch {
-        // Keep the portfolio discoverable during a temporary database outage.
-        console.warn('Sitemap: published posts unavailable; serving core pages')
-        return pages
-    }
+  const componentEntries: MetadataRoute.Sitemap = [
+    {
+      url: `${siteConfig.meta.url}/components`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    ...getEnabledComponents().map((c) => ({
+      url: `${siteConfig.meta.url}/components/${c.id}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
+
+  const projectEntries: MetadataRoute.Sitemap = projectsConfig
+    .filter((p) => p.enabled !== false)
+    .map((p) => ({
+      url: `${siteConfig.meta.url}/project/${p.id}`,
+      ...(p.updatedAt
+        ? { lastModified: new Date(`${p.updatedAt}T00:00:00Z`) }
+        : {}),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    }));
+
+  return [
+    ...baseEntries,
+    ...(siteConfig.sectionFlags.components ? componentEntries : []),
+    ...projectEntries,
+  ];
 }

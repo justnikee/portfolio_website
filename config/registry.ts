@@ -11,7 +11,7 @@
 import { siteUrl } from "./site-client";
 export { siteUrl };
 
-export const repoBlobUrl = "https://github.com/justnikee/portfolio_website/blob/main/akoder";
+export const repoBlobUrl = "https://github.com/justnikee/portfolio_website/blob/main";
 
 export const registryConfig = {
   name: "sector-17",

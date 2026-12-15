@@ -4,9 +4,9 @@
 
 ## Current visibility
 
-The portfolio currently skips the component teaser, navigation link, search results, sitemap entries and component documentation in the plain-text site exports. Old gallery URLs temporarily lead to Work. [The visibility switch](../akoder/config/site-client.ts) is `showComponentGallery`. It controls discovery and routing. Files in `public/r` remain accessible by URL.
+The portfolio currently skips the component teaser, navigation link, search results, sitemap entries and component documentation in the plain-text site exports. Old gallery URLs temporarily lead to Work. [The visibility switch](../config/site-client.ts) is `showComponentGallery`. It controls discovery and routing. Files in `public/r` remain accessible by URL.
 
-The local registry serves Pixel skyline only. The inherited manifest and all 26 generated items are archived under `akoder/registry/inherited/`. Retain the original source and MIT notices. The registry and playground are accessible by direct URL and marked noindex while the gallery is hidden.
+The local registry serves Pixel skyline only. The inherited manifest and all 26 generated items are archived under `registry/inherited/`. Retain the original source and MIT notices. The registry and playground are accessible by direct URL and marked noindex while the gallery is hidden.
 
 ## First release
 
@@ -16,13 +16,13 @@ The local registry serves Pixel skyline only. The inherited manifest and all 26 
 | 2 | Pixel rooftop | Character, cat, train and optional foreground content | The illustration stays clear of the supplied content at 320px and works without a project counter. |
 | 3 | Pixel stickers | Icon name, size, colour and accessible label | Render a small curated set of original objects on light and dark surfaces, without the portfolio sprite URL. |
 
-Start with the current [skyline](../akoder/components/pixel-skyline/skyline.ts), [rooftop](../akoder/components/landing/sector-rooftop.ts), [canvas lifecycle](../akoder/components/pixel-skyline/pixel-scene.tsx), [palette](../akoder/components/pixel-skyline/pixels.ts) and [sticker artwork](../akoder/scripts/sector-art.mjs). Leave social and technology logos out of the first sticker pack.
+Start with the current [skyline](../components/pixel-skyline/skyline.ts), [rooftop](../components/landing/sector-rooftop.ts), [canvas lifecycle](../components/pixel-skyline/pixel-scene.tsx), [palette](../components/pixel-skyline/pixels.ts) and [sticker artwork](../scripts/sector-art.mjs). Leave social and technology logos out of the first sticker pack.
 
 ## Build and rollout
 
 ### 1. Make the skyline portable
 
-Implemented locally in [PixelSkyline](../akoder/components/pixel-skyline/README.md). The portfolio uses the inverted version with [header-specific spacing](../akoder/config/profile-banner.ts). The standalone default is upright. The gallery remains hidden.
+Implemented locally in [PixelSkyline](../components/pixel-skyline/README.md). The portfolio uses the inverted version with [header-specific spacing](../config/profile-banner.ts). The standalone default is upright. The gallery remains hidden.
 
 - Extract the renderer and shared canvas code into a small React and TypeScript module. Expose a single `PixelSkyline` component with sensible defaults. Ship its styles, colour data and TypeScript types alongside it.
 - Replace internal aliases, global theme assumptions and portfolio-specific navigation offsets with local imports, theme props and an optional clear area. Keep the current header as a consumer of the same component.
@@ -38,15 +38,15 @@ From a separate React project configured for shadcn, run the following while the
 npx shadcn@latest add http://127.0.0.1:3417/r/pixel-skyline.json
 ```
 
-The [catalog](../akoder/registry.json) uses [shadcn registry targets](https://ui.shadcn.com/docs/registry/registry-item-json#target) to install four editable files under the project’s components alias. No extra runtime packages or namespace configuration are needed. Rebuild after source changes with `npm run registry:build` in `akoder/`. Check the output with `node scripts/build-registry.mjs --check`.
+The [catalog](../registry.json) uses [shadcn registry targets](https://ui.shadcn.com/docs/registry/registry-item-json#target) to install four editable files under the project’s components alias. No extra runtime packages or namespace configuration are needed. Rebuild after source changes with `npm run registry:build` at the repository root. Check the output with `node scripts/build-registry.mjs --check`.
 
 Before adding the rooftop, test both installations together and check that a second install preserves local edits to shared code. Keep the sticker assets independent of the portfolio host.
 
 ### 3. Check a preview before going live
 
-Use a separate Vercel project for the redesigned site, with [Root Directory](https://vercel.com/docs/monorepos) set to `akoder/`. The repository root still runs the previous portfolio. Leave its production domain untouched. Build a [preview deployment](https://vercel.com/docs/deployments/environments) from a development branch once publishing is approved. Enable the new gallery on that preview only when the inherited catalog has been replaced.
+Use the repository root for builds. Check the preview URL and the direct install path before enabling gallery links. The [pre-redesign branch](https://github.com/justnikee/portfolio_website/tree/codex/portfolio-before-redesign-2026-12-15) preserves the previous application.
 
-Run from `akoder/` before release.
+Run from the repository root before release.
 
 ```sh
 npm run sector:icons

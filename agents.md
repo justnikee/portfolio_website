@@ -26,17 +26,14 @@ reasonable default, note the assumption, and keep moving.
 
 ## 2. What this is
 
-A portfolio for Aditya Ojha (akoder.xyz) with a component showcase
-at `/components` that doubles as a public shadcn registry. There is no runtime
-database or user auth; site content lives in typed configuration, while Next.js
-API route handlers power Dodo Payments sponsor checkout/webhook/claim flows
-(committing supporter records via the GitHub Contents API), Discord presence,
-and moderated component suggestions, and server components fetch Talvess
-visitor stats directly.
+Nikhil Thakur’s Sector 17 portfolio runs at the repository root. The
+Pixel skyline playground is available directly at `/components/pixel-skyline`.
+Keep the catalog hidden until launch. The pre-redesign version is preserved
+on `codex/portfolio-before-redesign-2026-12-15`.
 
-- Production: https://akoder.xyz
-- Repository: github.com/AdityaKodez/adityaojha
-- Deploy: Vercel, from the main branch
+- Repository: github.com/justnikee/portfolio_website
+- Application root: repository root
+- Original source and MIT attribution: see README.md and LICENSE
 
 ## 3. Stack
 
@@ -172,7 +169,7 @@ The home page is a loop, not a hand-written layout.
 - The visible order is projects, socials, experience, skills, about and GitHub.
   The gallery is hidden through `showComponentGallery` in `config/site-client.ts`.
   Keep the inherited registry separate from original releases. See
-  `../docs/sector-17-components-plan.md` for the release plan.
+  `docs/sector-17-components-plan.md` for the release plan.
   The `sponsors` section has a heading band, short intro copy, wrapping 56px logo tiles with
   one invitation, and a thank-you note with the shared signature. Logo tiles and
   the invitation use inset rings, not borders. It is not an orbit or a grid of

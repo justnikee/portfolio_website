@@ -1,11 +1,20 @@
-import Link from 'next/link'
- 
+import type { Metadata } from "next";
+import { notFoundConfig } from "@/config/not-found";
+import { NotFoundLoader } from "./not-found-loader";
+import styles from "./not-found.module.css";
+
+export const metadata: Metadata = {
+  title: notFoundConfig.title,
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export default function NotFound() {
   return (
-    <div>
-      <h2>Not Found</h2>
-      <p>Could not find requested resource</p>
-      <Link href="/">Return Home</Link>
-    </div>
-  )
+    <main id="main-content" data-not-found="" className={styles.page}>
+      <NotFoundLoader />
+    </main>
+  );
 }
