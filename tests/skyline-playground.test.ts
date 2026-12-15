@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { defaults, exampleCode, palettes, previewProps } from "@/app/components/pixel-skyline/settings";
+import { palettes } from "@/app/components/_pixel/settings";
+import { defaults, exampleCode, previewProps } from "@/app/components/pixel-skyline/settings";
 
 describe("Skyline playground", () => {
   it("omits default props and imports from the installed directory", () => {

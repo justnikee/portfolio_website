@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { daylight, night } from "@/components/pixel-skyline/pixels";
-import { drawRooftop } from "@/components/landing/sector-rooftop";
+import { createRooftopRenderer } from "@/components/pixel-rooftop/rooftop";
+
+const drawRooftop = createRooftopRenderer();
 
 describe("Portfolio rooftop", () => {
   it("keeps the moon, headphones and cat clear of the project link", () => {

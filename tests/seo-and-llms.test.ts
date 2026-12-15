@@ -77,6 +77,7 @@ describe("SEO routes and llms.txt generators", () => {
       assert.ok(!txt.includes(`${siteUrl}/components`));
       assert.ok(!txt.includes("@akoder"));
       assert.ok(!txt.includes("/r/pixel-skyline.json"));
+      assert.ok(!txt.includes("/r/pixel-rooftop.json"));
       for (const item of experienceConfig.filter((entry) => entry.enabled !== false)) {
         assert.ok(txt.includes(item.company));
       }

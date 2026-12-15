@@ -35,6 +35,39 @@
           "target": "@components/pixel-skyline/skyline.ts"
         }
       ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "pixel-rooftop",
+      "type": "registry:component",
+      "title": "Pixel rooftop",
+      "description": "A pixel city at dusk with a headphone listener, a cat and a passing train. Add a link or a short message above the rooftops.",
+      "author": "Nikhil Thakur <https://www.doitnikhil.in>",
+      "dependencies": [],
+      "registryDependencies": [],
+      "docs": "Import { PixelRooftop } from your components/pixel-rooftop directory. Render <PixelRooftop /> or pass a short link as children. The two shared files in pixel-skyline are included.",
+      "files": [
+        {
+          "path": "components/pixel-rooftop/index.tsx",
+          "type": "registry:component",
+          "target": "@components/pixel-rooftop/index.tsx"
+        },
+        {
+          "path": "components/pixel-rooftop/rooftop.ts",
+          "type": "registry:component",
+          "target": "@components/pixel-rooftop/rooftop.ts"
+        },
+        {
+          "path": "components/pixel-skyline/pixel-scene.tsx",
+          "type": "registry:component",
+          "target": "@components/pixel-skyline/pixel-scene.tsx"
+        },
+        {
+          "path": "components/pixel-skyline/pixels.ts",
+          "type": "registry:component",
+          "target": "@components/pixel-skyline/pixels.ts"
+        }
+      ]
     }
   ]
 }

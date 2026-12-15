@@ -1,4 +1,40 @@
-import { daylight, digits, dot, night } from "../pixel-skyline/pixels";
+import { daylight, digits, dot, night, withPalette, type SkylinePalette } from "../pixel-skyline/pixels";
+import type { FrameRenderer } from "../pixel-skyline/pixel-scene";
+
+export type RooftopOptions = {
+  showCharacter?: boolean | undefined;
+  showCat?: boolean | undefined;
+  showTrain?: boolean | undefined;
+  trainSpeed?: number | undefined;
+  palette?: SkylinePalette | undefined;
+};
+
+export function rooftopGrid(width: number, height: number) {
+  // Preserve the original two-pixel grid at 192px and 208px. In narrow
+  // containers keep the figures in frame and give extra height to the sky.
+  const compact = width < 638 || width * 104 < height * 319;
+  const rows = compact ? 96 : 104;
+  const columns = Math.ceil(width * rows / Math.max(rows, height));
+  return columns < 159
+    ? { width: 159, height: Math.ceil(height * 159 / width) }
+    : { width: columns, height: rows };
+}
+
+export function isCompact(width: number, height: number) {
+  return height < 100 || width < 319;
+}
+
+export function createRooftopRenderer({
+  showCharacter = true, showCat = true, showTrain = true, trainSpeed = 1, palette,
+}: RooftopOptions = {}): FrameRenderer {
+  const light = withPalette(daylight, palette);
+  const dark = withPalette(night, palette);
+  const speed = Number.isFinite(trainSpeed) ? Math.max(0, trainSpeed) : 1;
+  return (pixels, width, height, isDark, time, _reveal, pointer, strength) => {
+    drawRooftop(pixels, width, height, isDark ? dark : light, time, pointer, strength,
+      showCharacter, showCat, showTrain, speed);
+  };
+}
 
 // Coordinates are relative to the corner of the ledge. A cyan earcup and
 // the sunset on the left shoulder keep the silhouette readable at 2x.
@@ -58,18 +94,20 @@ const cat = [
   ".##########",
 ];
 
-export function drawRooftop(
+function drawRooftop(
   pixels: Uint32Array,
   width: number,
   height: number,
-  dark: boolean,
+  p: typeof daylight,
   time: number,
-  _reveal: number,
   pointer: number,
   strength: number,
+  showCharacter: boolean,
+  showCat: boolean,
+  showTrain: boolean,
+  speed: number,
 ) {
-  const p = dark ? night : daylight;
-  const compact = height < 100;
+  const compact = isCompact(width, height);
   const drift = (pointer - 0.5) * strength;
   const roof = height - (compact ? 23 : 38);
   const ledge = Math.round(Math.min(width * (compact ? 0.57 : 0.71), width - 80));
@@ -112,7 +150,7 @@ export function drawRooftop(
   rect(moonX + radius - 5 + cloud, moonY - 4, 18, 1, p.haze);
   rect(moonX + radius + 4 + cloud, moonY - 6, 5, 1, p.haze);
 
-  // Keep the centre low and pale under the project link.
+  // Keep the centre low and pale behind foreground content.
   let seed = 17;
   function random(size: number) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -146,16 +184,18 @@ export function drawRooftop(
     rect(x, rail + 3, 3, 20, p.wall);
     rect(x - 2, rail + 3, 7, 2, p.wall);
   }
-  const span = ledge + 118;
-  const nose = ledge + 8 - Math.floor((time * 15 + ledge - moon + 23) % span);
-  for (let i = 0; i < 3; i++) {
-    const car = nose + i * 20;
-    rect(car, rail - 4, 19, 4, p.wall);
-    rect(car, rail - 4, 19, 1, p.rose);
-    for (let j = 1; j < 17; j += 4) rect(car + j, rail - 2, 3, 1, p.ice);
+  if (showTrain) {
+    const span = ledge + 118;
+    const nose = ledge + 8 - Math.floor((time * 15 * speed + ledge - moon + 23) % span);
+    for (let i = 0; i < 3; i++) {
+      const car = nose + i * 20;
+      rect(car, rail - 4, 19, 4, p.wall);
+      rect(car, rail - 4, 19, 1, p.rose);
+      for (let j = 1; j < 17; j += 4) rect(car + j, rail - 2, 3, 1, p.ice);
+    }
+    rect(nose - 2, rail - 3, 2, 3, p.ink);
+    rect(nose - 4, rail - 2, 2, 2, p.peach);
   }
-  rect(nose - 2, rail - 3, 2, 3, p.ink);
-  rect(nose - 4, rail - 2, 2, 2, p.peach);
 
   for (let x = -2, id = 0; x < corner; id++) {
     const w = 10 + random(14);
@@ -216,31 +256,36 @@ export function drawRooftop(
     });
   }
 
-  // Shoes, dangling legs, seat and jacket. The loose hem lifts in the breeze.
-  for (let leg = 0; leg < 2; leg++) {
-    const x = corner - 12 + leg * 6;
-    const knee = roof - 6 + leg * 2;
-    rect(x, knee, 16, 6, p.ink);
-    rect(x, knee, 12, 1, leg ? p.wall : p.edge);
-    const lean = leg === 0 ? 3 : 1;
-    for (let dy = 1; dy < 16; dy++) {
-      const left = x - Math.floor(dy * lean / 15);
-      rect(left, knee + dy, 5, 1, p.ink);
-      rect(left, knee + dy, 1, 1, p.wall);
+  if (showCharacter) {
+    // Shoes, dangling legs, seat and jacket. The loose hem lifts in the breeze.
+    for (let leg = 0; leg < 2; leg++) {
+      const x = corner - 12 + leg * 6;
+      const knee = roof - 6 + leg * 2;
+      rect(x, knee, 16, 6, p.ink);
+      rect(x, knee, 12, 1, leg ? p.wall : p.edge);
+      const lean = leg === 0 ? 3 : 1;
+      for (let dy = 1; dy < 16; dy++) {
+        const left = x - Math.floor(dy * lean / 15);
+        rect(left, knee + dy, 5, 1, p.ink);
+        rect(left, knee + dy, 1, 1, p.wall);
+      }
+      rect(x - lean - 3, knee + 15, 8, 3, p.ink);
+      rect(x - lean - 4, knee + 17, 9, 1, p.ice);
     }
-    rect(x - lean - 3, knee + 15, 8, 3, p.ink);
-    rect(x - lean - 4, knee + 17, 9, 1, p.ice);
+    const lift = Math.round(Math.sin(time * 1.7));
+    rect(corner + 15, roof - 7 + lift, 5, 3, p.ink);
+    rect(corner + 19, roof - 6 + lift, 2, 2, p.edge);
+    sprite(listener, corner - 5, roof - listener.length);
   }
-  const lift = Math.round(Math.sin(time * 1.7));
-  rect(corner + 15, roof - 7 + lift, 5, 3, p.ink);
-  rect(corner + 19, roof - 6 + lift, 2, 2, p.edge);
-  sprite(listener, corner - 5, roof - listener.length);
-  const catX = corner + 25;
-  sprite(cat, catX, roof - cat.length);
-  for (let i = 0; i < 13; i++) {
-    const y = Math.round(Math.sin(time * 1.6 - i * 0.28) * (i / 4));
-    const tail = roof - 2 - Math.floor(i / 5) + y;
-    rect(catX + 9 + i, tail - 1, 2, 1, p.wall);
-    rect(catX + 9 + i, tail, 2, 2, p.ink);
+
+  if (showCat) {
+    const catX = corner + 25;
+    sprite(cat, catX, roof - cat.length);
+    for (let i = 0; i < 13; i++) {
+      const y = Math.round(Math.sin(time * 1.6 - i * 0.28) * (i / 4));
+      const tail = roof - 2 - Math.floor(i / 5) + y;
+      rect(catX + 9 + i, tail - 1, 2, 1, p.wall);
+      rect(catX + 9 + i, tail, 2, 2, p.ink);
+    }
   }
 }

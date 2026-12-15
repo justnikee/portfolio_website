@@ -6,7 +6,7 @@
 
 The portfolio currently skips the component teaser, navigation link, search results, sitemap entries and component documentation in the plain-text site exports. Old gallery URLs temporarily lead to Work. [The visibility switch](../config/site-client.ts) is `showComponentGallery`. It controls discovery and routing. Files in `public/r` remain accessible by URL.
 
-The local registry serves Pixel skyline only. The inherited manifest and all 26 generated items are archived under `registry/inherited/`. Retain the original source and MIT notices. The registry and playground are accessible by direct URL and marked noindex while the gallery is hidden.
+The registry serves Pixel skyline and Pixel rooftop. The inherited manifest and all 26 generated items are archived under `registry/inherited/`. Retain the original source and MIT notices. The registry and playground are accessible by direct URL and marked noindex while the gallery is hidden.
 
 ## First release
 
@@ -16,7 +16,7 @@ The local registry serves Pixel skyline only. The inherited manifest and all 26 
 | 2 | Pixel rooftop | Character, cat, train and optional foreground content | The illustration stays clear of the supplied content at 320px and works without a project counter. |
 | 3 | Pixel stickers | Icon name, size, colour and accessible label | Render a small curated set of original objects on light and dark surfaces, without the portfolio sprite URL. |
 
-Start with the current [skyline](../components/pixel-skyline/skyline.ts), [rooftop](../components/landing/sector-rooftop.ts), [canvas lifecycle](../components/pixel-skyline/pixel-scene.tsx), [palette](../components/pixel-skyline/pixels.ts) and [sticker artwork](../scripts/sector-art.mjs). Leave social and technology logos out of the first sticker pack.
+Start with the current [skyline](../components/pixel-skyline/skyline.ts), [rooftop](../components/pixel-rooftop/rooftop.ts), [canvas lifecycle](../components/pixel-skyline/pixel-scene.tsx), [palette](../components/pixel-skyline/pixels.ts) and [sticker artwork](../scripts/sector-art.mjs). Leave social and technology logos out of the first sticker pack.
 
 ## Build and rollout
 
@@ -36,11 +36,12 @@ From a separate React project configured for shadcn, run the following while the
 
 ```sh
 npx shadcn@latest add http://127.0.0.1:3417/r/pixel-skyline.json
+npx shadcn@latest add http://127.0.0.1:3417/r/pixel-rooftop.json
 ```
 
 The [catalog](../registry.json) uses [shadcn registry targets](https://ui.shadcn.com/docs/registry/registry-item-json#target) to install four editable files under the project’s components alias. No extra runtime packages or namespace configuration are needed. Rebuild after source changes with `npm run registry:build` at the repository root. Check the output with `node scripts/build-registry.mjs --check`.
 
-Before adding the rooftop, test both installations together and check that a second install preserves local edits to shared code. Keep the sticker assets independent of the portfolio host.
+The [rooftop playground](http://127.0.0.1:3417/components/pixel-rooftop) uses the same component as the footer. [PixelRooftop](../components/pixel-rooftop/README.md) includes the same two canvas and palette files as PixelSkyline, so the two installs together use six files. Decline an overwrite prompt to preserve any local edits to those shared files. Keep the sticker assets independent of the portfolio host.
 
 ### 3. Check a preview before going live
 
@@ -63,6 +64,7 @@ Run the following from a disposable, initialized shadcn project after the previe
 npx shadcn@latest list "$PREVIEW_URL/r/registry.json"
 npx shadcn@latest view "$PREVIEW_URL/r/pixel-skyline.json"
 npx shadcn@latest add "$PREVIEW_URL/r/pixel-skyline.json"
+npx shadcn@latest add "$PREVIEW_URL/r/pixel-rooftop.json"
 npm run build
 ```
 

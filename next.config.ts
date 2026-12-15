@@ -67,9 +67,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...(showComponentGallery ? [] : [
-        // Allow the unlisted playground while the catalog and inherited demos stay hidden.
+        // Allow the two unlisted playgrounds while the catalog and inherited demos stay hidden.
         { source: "/components", destination: "/#projects", permanent: false },
-        { source: "/components/:path((?!pixel-skyline$).+)", destination: "/#projects", permanent: false },
+        { source: "/components/:path((?!pixel-skyline$|pixel-rooftop$).+)", destination: "/#projects", permanent: false },
       ]),
       { source: "/work", destination: "/#projects", permanent: true },
       { source: "/work/anviora", destination: "/project/anviora", permanent: true },

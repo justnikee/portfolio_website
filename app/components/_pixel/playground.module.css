@@ -1,14 +1,17 @@
 .scene {
+  color-scheme: light;
   background: var(--skyline-day);
   border-block: 1px dashed var(--border);
 }
 
 .scene[data-theme="dark"] {
+  color-scheme: dark;
   background: var(--skyline-night);
 }
 
 @media (prefers-color-scheme: dark) {
   .scene[data-theme="system"] {
+    color-scheme: dark;
     background: var(--skyline-night);
   }
 }

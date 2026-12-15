@@ -27,7 +27,7 @@ reasonable default, note the assumption, and keep moving.
 ## 2. What this is
 
 Nikhil Thakur’s portfolio runs at the repository root. The
-Pixel skyline playground is available directly at `/components/pixel-skyline`.
+Pixel skyline and Pixel rooftop playgrounds are available by direct link.
 Keep the catalog hidden until launch. Published writing lives at `/posts` and
 `/posts/[slug]`. The server reads published articles using the anonymous
 Supabase key. Use the same station 20 glyphs in both city scenes. The pre-redesign version is preserved
@@ -408,7 +408,7 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   The quote, email, credit and Trazo link sit above a pixel rooftop.
   The rooftop and header share the 2px canvas grid, dither and palette in
   `components/pixel-skyline/pixel-scene.tsx` and `pixels.ts`. The rooftop
-  illustration in `sector-rooftop.ts` is 192px tall on mobile and 208px from
+  illustration in `components/pixel-rooftop/rooftop.ts` is 192px tall on mobile and 208px from
   the small breakpoint. Compose it to the viewport width. Keep the count
   pill centred above the scene on mobile and between the moon and listener
   on desktop. The project count links to Work when traffic data is unavailable.
@@ -526,7 +526,7 @@ Two surfaces render Markdown and they must stay in sync.
 
 ## 14. Registry pipeline
 
-The active catalog is `registry.json`. It contains only Pixel skyline. The
+The active catalog is `registry.json`. It contains Pixel skyline and Pixel rooftop. The
 inherited catalog and generated JSON are preserved in `registry/inherited/`,
 outside the public tree. Keep the original attribution and MIT notices intact.
 
@@ -537,9 +537,11 @@ outside the public tree. Keep the original attribution and MIT notices intact.
   and `node scripts/build-registry.mjs --check`. The production prebuild runs
   the same builder. It writes `public/r/registry.json`, one install JSON per
   item, and a SHA-256 source snapshot in `public/r/source/`.
-- `/components/pixel-skyline` is a direct, unlisted preview. Keep the gallery,
-  inherited demos and discovery links hidden via `showComponentGallery`. The
-  playground renders the same module used by the portfolio header.
+- The unlisted playgrounds at `/components/pixel-skyline` and
+  `/components/pixel-rooftop` render the components used by the header and
+  footer. Keep the gallery, inherited demos and discovery links hidden via
+  `showComponentGallery`. Both manifests install the shared canvas and
+  palette under `pixel-skyline/` for compatibility with existing installs.
 - Published files must be self-contained. A consumer's project has no `config/`
   directory, no `@/config/*` imports, and no site-specific data. Inline data or
   accept it as props.

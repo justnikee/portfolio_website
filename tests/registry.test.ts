@@ -37,7 +37,7 @@ describe("Portfolio registry integrity", () => {
   it("matches registry.json items to public/r/*.json 1:1", () => {
     assert.equal(rootRegistry.name, registryConfig.name);
     assert.equal(rootRegistry.homepage, siteUrl);
-    assert.deepEqual(rootRegistry.items.map(item => item.name), ["pixel-skyline"]);
+    assert.deepEqual(rootRegistry.items.map(item => item.name), ["pixel-skyline", "pixel-rooftop"]);
 
     const itemNames = rootRegistry.items.map((item) => item.name);
     assert.equal(new Set(itemNames).size, itemNames.length, "item names must be unique");
@@ -52,16 +52,20 @@ describe("Portfolio registry integrity", () => {
 
   it("installs via the active host without a namespace or portfolio imports", () => {
     const origin = "http://127.0.0.1:3417";
-    const commands = getAddCommands("pixel-skyline", origin);
-    assert.equal(commands.npm, `npx shadcn@latest add ${origin}/r/pixel-skyline.json`);
-    for (const command of Object.values(commands)) {
-      assert.ok(command.endsWith(` add ${origin}/r/pixel-skyline.json`));
+    for (const item of rootRegistry.items) {
+      const commands = getAddCommands(item.name, origin);
+      assert.equal(commands.npm, `npx shadcn@latest add ${origin}/r/${item.name}.json`);
+      for (const command of Object.values(commands)) {
+        assert.ok(command.endsWith(` add ${origin}/r/${item.name}.json`));
+      }
     }
-    assert.deepEqual(rootRegistry.items[0].files.map(file => file.target), [
-      "@components/pixel-skyline/index.tsx",
-      "@components/pixel-skyline/pixel-scene.tsx",
-      "@components/pixel-skyline/pixels.ts",
-      "@components/pixel-skyline/skyline.ts",
+    const [skyline, rooftop] = rootRegistry.items;
+    const common = ["@components/pixel-skyline/pixel-scene.tsx", "@components/pixel-skyline/pixels.ts"];
+    assert.deepEqual(skyline.files.map(file => file.target), [
+      "@components/pixel-skyline/index.tsx", ...common, "@components/pixel-skyline/skyline.ts",
+    ]);
+    assert.deepEqual(rooftop.files.map(file => file.target), [
+      "@components/pixel-rooftop/index.tsx", "@components/pixel-rooftop/rooftop.ts", ...common,
     ]);
   });
 
@@ -92,7 +96,12 @@ describe("Portfolio registry integrity", () => {
 
       for (const file of published.files) {
         assert.equal(file.target, `@${file.path}`);
-        assert.doesNotMatch(file.content ?? "", /from ["'](?:@\/|next|\.\.\/)/);
+        for (const [, source] of file.content?.matchAll(/from ["']([^"']+)["']/g) ?? []) {
+          if (source === "react") continue;
+          const relative = path.posix.join(path.posix.dirname(file.path), source);
+          assert.ok(published.files.some(other => other.path === relative + ".ts" || other.path === relative + ".tsx"),
+            `Missing install dependency ${source} in ${file.path}`);
+        }
         assert.equal(typeof file.content, "string");
         assert.ok((file.content ?? "").length > 0, `empty content for ${file.path}`);
         assert.equal((file.content ?? "").includes("\r\n"), false, `CRLF in embedded ${file.path}`);
