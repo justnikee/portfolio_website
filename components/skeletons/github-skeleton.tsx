@@ -6,16 +6,17 @@ export function GitSkeleton() {
     >
       <div className="pb-1">
         <div
-          className="mt-6 h-[91px] w-[689px]"
+          className="mt-6 h-[91px] w-[741px]"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, var(--muted) 4.5px, transparent 4.7px)",
-            backgroundSize: "13px 13px",
+            backgroundColor: "var(--heatmap-level-0)",
+            maskImage: "linear-gradient(90deg, transparent 1px, black 1px 12px, transparent 12px), linear-gradient(transparent 1px, black 1px 12px, transparent 12px)",
+            maskSize: "13px 13px",
+            maskComposite: "intersect",
           }}
         />
       </div>
       <div className="mt-2 flex h-4 items-center justify-center">
-        <div className="h-2 w-24 rounded-md bg-muted" />
+        <div className="h-2 w-24 bg-muted" />
       </div>
     </div>
   );

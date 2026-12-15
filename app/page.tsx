@@ -15,7 +15,6 @@ import { Skills } from "@/components/landing/skills";
 import { PixelDissolve } from "@/components/ui/pixel-dissolve";
 import { SideNote } from "@/components/shared/side-note";
 import { projectsConfig, projectsSectionConfig } from "@/config/projects";
-import { getEnabledBooks } from "@/config/books";
 import { sectionNotes } from "@/config/section-notes";
 import { siteConfig } from "@/config/site";
 import { referenceSnapshot } from "@/lib/reference-snapshot";
@@ -75,27 +74,14 @@ const staticSections: Partial<
   testimonials: () => <Testimonials />,
   projects: () => (
     <HomeProjectExplorer
+      className="border-t-0 pt-0"
       projects={explorerProjects}
       title={projectsSectionConfig.title}
     />
   ),
   components: () => <ComponentHighlights />,
   bookmarks: () => <Bookmarks />,
-  bookshelf: () => (
-    <Bookshelf
-      books={getEnabledBooks().map((book) => ({
-        id: book.id,
-        title: book.title,
-        author: book.author,
-        cover: book.cover,
-        spine: {
-          src: book.spine.src,
-          height: book.spine.height,
-          width: book.spine.width,
-        },
-      }))}
-    />
-  ),
+  bookshelf: () => <Bookshelf />,
   certifications: () => <Certifications />,
   insights: () => <Insights />,
   sponsors: () => <SponsorsSection />,
@@ -112,7 +98,7 @@ export default function Home() {
     <>
       <main
         id="main-content"
-        className="relative flex min-h-dvh flex-col gap-y-4 overflow-x-clip bg-background pt-0 xl:overflow-x-visible"
+        className="relative flex min-h-dvh flex-col gap-y-6 overflow-x-clip bg-background pt-0 min-[72rem]:overflow-x-visible"
       >
         <div id="hero" className="bg-background scroll-mt-20">
           <ProfileBanner />
@@ -148,7 +134,7 @@ export default function Home() {
               id={sectionId}
               className="relative bg-background scroll-mt-20"
             >
-              {note && <SideNote side={note.side}>{note.text}</SideNote>}
+              {note && <SideNote side={note.side} data-section={sectionId}>{note.text}</SideNote>}
               {content}
             </div>
           );

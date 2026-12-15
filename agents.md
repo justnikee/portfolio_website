@@ -98,7 +98,8 @@ component.
 | `config/types.ts` | Every shared type, plus the `SectionId` union |
 | `config/site.ts` | The root `siteConfig` object, meta, personal info, section order, section flags, banner, about, services, workflow, contact |
 | `config/hero.ts` | `heroConfig`, hero copy |
-| `config/books.ts` | Bookshelf copy and ordered books, local covers, source URLs, and spine presentation |
+| `config/reading.ts` | Current read and reading collections on the homepage |
+| `config/books.ts` | Demo bookshelf data, local covers, source URLs and spine presentation |
 | `config/skills.ts` | `skillsSectionConfig` + `skillsConfig` |
 | `config/socials.ts` | `socialSectionConfig` + `socialsConfig` |
 | `config/projects.ts` | `projectsSectionConfig` + `projectsConfig` |
@@ -168,7 +169,8 @@ The home page is a loop, not a hand-written layout.
 - `github` is special: it is server-fetched, wrapped in React Suspense with
   `components/skeletons/github-skeleton.tsx`, and only rendered when
   `GITHUB_TOKEN` is present.
-- The visible order is projects, socials, experience, skills, about and GitHub.
+- The visible order is projects, socials, experience, components, skills,
+  about, GitHub and the bookshelf.
   The gallery is hidden through `showComponentGallery` in `config/site-client.ts`.
   Keep the inherited registry separate from original releases. See
   `docs/sector-17-components-plan.md` for the release plan.
@@ -194,15 +196,9 @@ The home page is a loop, not a hand-written layout.
   Hand-edited supporters live in `config/sponsors.ts` and may omit `seat`.
   Keep them out of `config/sponsors.generated.json`, which belongs to the Dodo
   webhook and paid claim flow. A manual entry must not reserve a paid seat.
-- `components` is a teaser, not the showcase: it previews
-  `componentsSectionConfig.previewCount` registry entries and ends in a
-  `see all n components` link to `/components`. Keep it that way, the full
-  catalog lives on the route, not on the home page.
-  Its artwork is shared with the catalog, component detail pages, and command
-  palette. `ComponentDoc.icon` names an art symbol in
-  `public/icons/sector.svg`, rendered by `PortfolioSticker`. Check
-  new illustrations at 36px and 16px on both themes. Keep the New label beside
-  the title so it leaves the illustration visible.
+- The homepage Components section uses 32px pixel icons for the skyline and
+  rooftop. Link each entry to its playground. Keep the inherited catalog separate
+  from the homepage flag, including the sitemap and plain-text exports.
 - `projects` (Work) keeps the year folders and paper hover card. Rows show the
   name plus `tagline`, a pixel arrow, and no status pills, and open the
   live site. `HomeProjectExplorer` supplies open and closed pixel folders to
@@ -275,16 +271,15 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   folder expansion, hover previews, and the testimonial slider. The GitHub
   contribution calendar renders directly inside its Suspense boundary without a
   Framer Motion mount animation. Non-zero days show their contribution count
-  directly on the circular dots, packed tightly in the grid. Hovering across the
+  on 11px square tiles at a 13px pitch. Hovering across the
   calendar keeps one shared pointer-events-none tooltip open and glides it
   smoothly between cells until the pointer leaves. The calendar pads forward
   with faint outlined upcoming days to `githubSectionConfig.minWeeks` columns so
-  it fills the frame. When it first scrolls into view, its dots pop in as a
+  it fills the frame. When it first scrolls into view, its tiles pop in as a
   left-to-right wave (scale and opacity only); reduced motion, no JavaScript,
-  and a calendar already in view on load show it immediately. Stickers from the
-  curated `githubRepoStickers` list in `config/github.ts`
-  mark dates when the profile owner created a public, non-fork repository.
-  Their tooltip shows only the repository name and star count.
+  and a calendar already in view on load show it immediately. The pink chip
+  in `githubSectionConfig.repoSticker` marks public, non-fork repository
+  creation dates. Its tooltip shows the repository name and star count.
   Entrances on other surfaces use the shared reveal helpers in
   `lib/motion.ts` (`reveal`, `revealOnMount`, `revealVariants`): a 0.18s
   opacity with the ease `[0.22, 1, 0.36, 1]` plus a settle spring on `y`. Only
@@ -405,7 +400,7 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   still after entering, and all artwork adapts to dark mode. Reduced motion
   and no JavaScript show the final scene and text immediately.
 - The shared footer stays within the page frame as a sibling of main.
-  The quote, email, credit and Trazo link sit above a pixel rooftop.
+  The quote, email and credit sit above a pixel rooftop.
   The rooftop and header share the 2px canvas grid, dither and palette in
   `components/pixel-skyline/pixel-scene.tsx` and `pixels.ts`. The rooftop
   illustration in `components/pixel-rooftop/rooftop.ts` is 192px tall on mobile and 208px from
@@ -419,16 +414,11 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
 This site is drawn with hairlines, and hairlines compound fast. The rule is
 simple: **one border per edge, one mechanism per element.**
 
-- The shell owns the outer frame. `app/layout.tsx` draws the centered column
-  (the standalone 404 is exempt),
-  (`max-w-[var(--frame-max-w)]`), the muted gutter (`px-2 border-x`),
-  FrameGutters, and BottomNav. The bottom fade (one masked backdrop blur plus
-  PixelDissolve) stays on `app/page.tsx` only. `<main>` inside the shell
-  carries `border-x bg-background`, with `border-b-2` only on routes without
-  the shared footer so pages with it can blend into the artwork. Nothing inside main
-  re-declares an outer frame or adds a vertical side rule.
-- Each section owns exactly one dashed top rule (`border-t border-dashed`). If a
-  parent already draws a rule on that edge, the child does not add another.
+- The shell in `app/layout.tsx` owns the centered column and its vertical
+  borders. The home page owns the bottom blur and PixelDissolve.
+- On the homepage, use a 24px gap between sections. The heading band owns
+  the top divider. Only sections without a heading, like the calendar and
+  bookshelf, draw their own top rule. Keep row separators inside their lists.
 - `.section-heading` in `app/globals.css` already declares
   `border-y border-dashed`. An element using that class must not also carry
   `border-t` or `border-b`.
@@ -499,8 +489,9 @@ Deliberately **excluded**, leave these as authored:
 - Supplemental section notes use `components/shared/side-note.tsx` with Caveat
   handwriting and a decorative curved arrow. Keep their copy in
   `config/section-notes.ts`. They sit in the margins at widths of 80rem and
-  above, without adding a border. Hide the entire note, including its arrow,
-  below that breakpoint.
+  above, without adding a border. The bookshelf and Components notes fit the
+  right margin from 72rem and move inside the frame on smaller screens.
+  Other notes stay hidden below 80rem.
 
 ## 13. Markdown rendering
 
@@ -537,9 +528,9 @@ outside the public tree. Keep the original attribution and MIT notices intact.
   and `node scripts/build-registry.mjs --check`. The production prebuild runs
   the same builder. It writes `public/r/registry.json`, one install JSON per
   item, and a SHA-256 source snapshot in `public/r/source/`.
-- The unlisted playgrounds at `/components/pixel-skyline` and
+- The featured playgrounds at `/components/pixel-skyline` and
   `/components/pixel-rooftop` render the components used by the header and
-  footer. Keep the gallery, inherited demos and discovery links hidden via
+  footer. Keep the gallery and inherited demos hidden via
   `showComponentGallery`. Both manifests install the shared canvas and
   palette under `pixel-skyline/` for compatibility with existing installs.
 - Published files must be self-contained. A consumer's project has no `config/`
@@ -633,22 +624,14 @@ outside the public tree. Keep the original attribution and MIT notices intact.
 
 ### Bookshelf
 
+- The homepage shelf at `/#bookshelf` starts with all spines closed. It uses
+  `config/reading.ts` and original artwork in `public/images/reading/`. The
+  current read is marked on its cover. Keep each collection description on
+  the cover and available to assistive technology.
 - The reusable shelf lives in `components/ui/bookshelf.tsx` with its adjacent
-  CSS module. The home section in `components/landing/bookshelf.tsx` supplies
-  config copy, the initial book, the section rule, and scroll reveal. The
-  `/components/bookshelf` demo reuses the same book data without a second rule.
-- The public `bookshelf` registry item ships the component, CSS module, and
-  `lib/motion.ts`. It accepts book data and accessible copy as props, with no
-  config imports or bundled cover assets. The default is all books closed,
-  a 10px hover lift, and no entrance; the homepage opts into its original
-  selected book and entrance. The playground controls `liftAmount`.
-
-- The bookshelf is a home section directly before Bookmarks, with `/#bookshelf`
-  in the command palette and no standalone route. Its data lives in
-  `config/books.ts`; optimized cover assets
-  live in `public/images/books/`, with their original sources in the config.
-- The shelf opens `bookshelfConfig.defaultBookId` on first render. Hover lifts
-  a closed book gently with a spring, without changing the selected cover.
+  CSS module. The homepage uses `components/landing/bookshelf-lazy.tsx` to
+  defer interaction code. Keep the demo titles in `config/books.ts` separate.
+- Hover lifts a closed book gently with a spring, without changing the selected cover.
   Opening a book eases it back onto the shelf; open covers never lift. Click,
   tap, Enter, or Space selects a cover; activating it again, clicking outside,
   or Escape closes it. Focus alone never opens a book. Keep the shelves free

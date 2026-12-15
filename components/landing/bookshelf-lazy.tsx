@@ -119,7 +119,7 @@ export function BookshelfLazy(props: BookshelfProps) {
                   data-open={active}
                   className={styles.book}
                   style={bookStyle}
-                  aria-label={`${book.title}, by ${book.author}`}
+                  aria-label={book.ariaLabel ?? `${book.title}, by ${book.author}`}
                   aria-pressed={active}
                   onClick={() => {
                     setPendingSelectedId((current) => {

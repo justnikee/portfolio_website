@@ -43,6 +43,7 @@ export interface BookshelfBook {
   id: string;
   title: string;
   author: string;
+  ariaLabel?: string;
   cover: { src: string; width: number; height: number; alt: string };
   spine: { src: string; height: number; width: number };
 }
@@ -257,7 +258,7 @@ export function Bookshelf({
                   data-open={active}
                   className={styles.book}
                   style={bookStyle}
-                  aria-label={`${book.title}, by ${book.author}`}
+                  aria-label={book.ariaLabel ?? `${book.title}, by ${book.author}`}
                   aria-pressed={active}
                   onPointerEnter={(event) => {
                     if (

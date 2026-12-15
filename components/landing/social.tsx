@@ -77,20 +77,18 @@ const Social = () => {
   }, [copyEnabled]);
 
   return (
-    <section className="cv-auto no-js-visible border-t border-dashed pt-6">
+    <section className="cv-auto no-js-visible">
       <h2 className="section-heading">{socialSectionConfig.title}</h2>
 
-      <div className="grid grid-cols-2 -mb-px overflow-hidden max-sm:grid-cols-1">
+      <div className="grid grid-cols-1 border-b max-sm:divide-y sm:grid-cols-2 sm:[&>:nth-child(even)]:border-l sm:[&>:nth-child(n+3)]:border-t">
         {sortedSocials.map((social) => {
           const isCopyAction = social.action === "copy";
 
           const cellContent = (
             <div
-              className="micro-transition relative no-js-visible flex items-center gap-3 overflow-hidden p-4 max-sm:border-r-0 group-hover:bg-muted/10 group-focus-visible:bg-muted/10 "
+              className="micro-transition relative no-js-visible flex items-center gap-3 overflow-hidden p-4 group-hover:bg-muted/10 group-focus-visible:bg-muted/10"
             >
               <div className="blueprint-bg pointer-events-none absolute inset-0 opacity-45 micro-transition group-hover:opacity-100 group-focus-visible:opacity-100" />
-
-              <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-muted-foreground/5 micro-transition group-hover:ring-muted-foreground/10 group-focus-visible:ring-muted-foreground/10" />
 
               <div className="relative z-10 flex w-full items-center gap-3">
                 <div className="micro-transition relative flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-background text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5">

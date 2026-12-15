@@ -127,12 +127,6 @@ export interface FooterConfig {
   };
 }
 
-export interface TrazoColophonConfig {
-  label: string;
-  ctaLabel: string;
-  href: string;
-}
-
 export type AboutGreetings = Record<"morning" | "afternoon" | "evening" | "night", string>;
 
 export interface AboutItem {

@@ -88,7 +88,8 @@ describe("SEO routes and llms.txt generators", () => {
     assert.ok(siteConfig.sectionFlags.experience);
     assert.ok(siteConfig.sectionOrder.includes("experience"));
     assert.ok(navigationItems.some((item) => item.href === "/#experience"));
-    assert.equal(siteConfig.sectionFlags.components, false);
+    assert.ok(siteConfig.sectionFlags.components);
+    assert.ok(siteConfig.sectionOrder.includes("components"));
     assert.ok(!navigationItems.some((item) => item.href.startsWith("/components")));
     const enabledProjects = projectsConfig.filter((project) => project.enabled !== false);
     for (const item of experienceConfig) {

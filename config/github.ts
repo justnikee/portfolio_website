@@ -1,21 +1,5 @@
-import type { SiteStickerName } from "@/components/shared/site-sticker";
-
-export const githubRepoStickers: readonly SiteStickerName[] = [
-  "sun-burst",
-  "solid-star",
-  "starfish",
-  "lightning-bolt",
-  "flower-red",
-  "six-star",
-  "pink-dino",
-  "flower-yellow",
-  "red-crab",
-  "spiral",
-  "asterisk",
-  "star-outline",
-];
-
 export const githubSectionConfig = {
+  repoSticker: "repo-chip",
   calendarLabel: "Daily GitHub contributions",
   minWeeks: 57,
   keyboardHint:

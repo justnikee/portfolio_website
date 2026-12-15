@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [the portfolio](http://localhost:3000) or the unlisted [skyline](http://localhost:3000/components/pixel-skyline) and [rooftop](http://localhost:3000/components/pixel-rooftop) playgrounds. Use `npm run dev:akoder` to serve the portfolio on port 3417.
+Open [the portfolio](http://localhost:3000) or the [skyline](http://localhost:3000/components/pixel-skyline) and [rooftop](http://localhost:3000/components/pixel-rooftop) playgrounds. Use `npm run dev:akoder` to serve the portfolio on port 3417.
 
 ## Posts
 
@@ -19,7 +19,7 @@ Open [the portfolio](http://localhost:3000) or the unlisted [skyline](http://loc
 
 ## Pixel scenes
 
-Try the [skyline](https://www.doitnikhil.in/components/pixel-skyline) or [rooftop](https://www.doitnikhil.in/components/pixel-rooftop) playground and copy the JSX for your settings. Both previews are accessible by direct link while the Components gallery stays hidden.
+Try the [skyline](https://www.doitnikhil.in/components/pixel-skyline) or [rooftop](https://www.doitnikhil.in/components/pixel-rooftop) playground and copy the JSX for your settings. The homepage [Components section](http://localhost:3000/#components) links to both scenes. The full gallery stays hidden.
 
 Run either command from a React project configured for shadcn.
 

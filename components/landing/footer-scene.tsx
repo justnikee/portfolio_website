@@ -11,7 +11,6 @@ import {
 import dynamic from "next/dynamic";
 import { contactEmail } from "@/config/socials";
 import { useCopy } from "@/lib/use-copy";
-import { TrazoColophon } from "@/components/landing/trazo-colophon";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
 import styles from "./footer-scene.module.css";
@@ -176,14 +175,6 @@ export function FooterScene({ children }: { children: ReactNode }) {
               aria-hidden="true"
             />
           </p>
-        </div>
-
-        <div
-          data-reveal=""
-          className={`${styles.item} mt-4`}
-          style={{ "--item-delay": "480ms" } as CSSProperties}
-        >
-          <TrazoColophon />
         </div>
       </div>
 

@@ -25,6 +25,52 @@
 @media (min-width: 80rem) {
   .note {
     display: flex;
+  }
+}
+
+.note:is([data-section="bookshelf"], [data-section="components"]) {
+  display: flex;
+  pointer-events: none;
+}
+
+@media (width < 72rem) {
+  .note:is([data-section="bookshelf"], [data-section="components"]) {
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    right: 1.5rem;
+    padding: 0;
+    flex-direction: row-reverse;
+    text-align: center;
+  }
+
+  .note:is([data-section="bookshelf"], [data-section="components"]) .text {
+    white-space: pre-line;
+    transform: rotate(4deg);
+  }
+
+  .note:is([data-section="bookshelf"], [data-section="components"]) .arrow {
+    width: 3.25rem;
+    height: 2.5rem;
+    transform: translateY(0.75rem) scaleX(-1);
+  }
+
+  .note[data-section="components"] {
+    top: 0.75rem;
+    right: clamp(0.75rem, 4vw, 1.5rem);
+    font-size: 1.125rem;
+    gap: 0.25rem;
+  }
+
+  .note[data-section="components"] .arrow {
+    width: 2.25rem;
+    height: 1.75rem;
+    transform: translateY(0.375rem) scaleX(-1);
+  }
+}
+
+@media (min-width: 72rem) {
+  .note {
     position: absolute;
     top: 1rem;
     z-index: 1;

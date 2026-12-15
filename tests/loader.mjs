@@ -35,8 +35,8 @@ export async function resolve(specifier, context, nextResolve) {
     };
   }
 
-  if (specifier === "next/server") {
-    return nextResolve("next/server.js", context);
+  if (specifier === "next/server" || specifier === "next/link") {
+    return nextResolve(`${specifier}.js`, context);
   }
 
   if (specifier.startsWith("@/")) {

@@ -1,6 +1,5 @@
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
 import type { SkillItem } from "@/config/types";
-import { cn } from "@/lib/utils";
 import { PixelIcon } from "@/components/shared/pixel-icon";
 
 const enabledSkills = skillsConfig
@@ -30,7 +29,7 @@ export function Skills() {
   const categories = skillsSectionConfig.categories;
 
   return (
-    <section className="cv-auto border-t border-dashed pt-6">
+    <section className="cv-auto">
       <h2 className="no-js-visible section-heading">
         {skillsSectionConfig.title}
       </h2>
@@ -44,10 +43,7 @@ export function Skills() {
         return (
           <div
             key={category.id}
-            className={cn(
-              "flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-6 px-6 py-3.5 border-b",
-              groupIndex === categories.length - 1 ? "border-none" : "",
-            )}
+            className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-6 px-6 py-3.5 border-b last:border-b-0"
           >
             <span className="shrink-0 w-36 font-mono text-xs tracking-wider text-muted-foreground">
               {`0${groupIndex + 1}`.padStart(2, "0") + " " + category.label}

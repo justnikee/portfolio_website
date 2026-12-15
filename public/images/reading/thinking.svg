@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="270" viewBox="0 0 180 270" text-anchor="middle" fill="#161316" color="#161316">
+<title>Things I've Been Thinking About</title>
+<rect x="0" y="0" width="180" height="270" fill="#ff592c"/>
+<text x="90" y="45" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="bold" letter-spacing="-1">Things</text>
+<text x="90" y="74" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="bold" letter-spacing="-1">I’ve Been</text>
+<text x="90" y="103" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="bold" letter-spacing="-1">Thinking</text>
+<text x="90" y="132" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="bold" letter-spacing="-1">About</text>
+<g transform="translate(90 182) scale(1.5)"><path d="M-25 -15H9V8H-11L-19 16V8H-25Z"/><path d="M-4 -6H25V14H20V21L12 14H-4Z" stroke="#ff592c" stroke-width="2"/></g>
+<text x="90" y="247" font-family="'Courier New', monospace" font-size="11" >Informal and personal.</text>
+</svg>

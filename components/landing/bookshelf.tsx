@@ -1,21 +1,10 @@
 import { BookshelfLazy } from "@/components/landing/bookshelf-lazy";
-import type { BookshelfBook } from "@/components/ui/bookshelf";
-import { bookshelfConfig } from "@/config/books";
+import { readingShelf } from "@/config/reading";
 
-export function Bookshelf({ books }: { books: readonly BookshelfBook[] }) {
+export function Bookshelf() {
   return (
-    <section
-      className="cv-auto border-t border-dashed pt-4"
-      aria-label={bookshelfConfig.title}
-    >
-      <BookshelfLazy
-        books={books}
-        defaultBookId={bookshelfConfig.defaultBookId}
-        label={bookshelfConfig.title}
-        emptyMessage={bookshelfConfig.empty}
-        coverUnavailableMessage={bookshelfConfig.coverUnavailable}
-        revealOnScroll
-      />
+    <section className="cv-auto border-y border-dashed pb-4 pt-14 min-[72rem]:pt-4" aria-label="Books">
+      <BookshelfLazy books={readingShelf} label="Books and reading collections" revealOnScroll />
     </section>
   );
 }

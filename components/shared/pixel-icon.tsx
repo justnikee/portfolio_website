@@ -1,5 +1,8 @@
 import type { SVGProps } from "react";
 
+// The sprite is cached for a week. Bump the version when adding symbols.
+export const pixelSprite = "/icons/sector.svg?v=3";
+
 type PixelIconProps = SVGProps<SVGSVGElement> & {
   symbol: string;
   size?: number | string;
@@ -17,7 +20,7 @@ export function PixelIcon({ symbol, size = 16, ...props }: PixelIconProps) {
       focusable="false"
       {...props}
     >
-      <use href={`/icons/sector.svg#${symbol}`} width="100%" height="100%" />
+      <use href={`${pixelSprite}#${symbol}`} width="100%" height="100%" />
     </svg>
   );
 }

@@ -129,6 +129,20 @@ export function SiteCommandPalette({
             keywords: ["blog", "articles", "writing", "technology"],
             onSelect: go("/posts"),
           },
+          {
+            id: "go-bookshelf",
+            label: "Books",
+            icon: <PixelIcon symbol="art-bookshelf" />,
+            keywords: ["bookshelf", "reading", "notes", "collections"],
+            onSelect: go("/#bookshelf"),
+          },
+          {
+            id: "go-component-highlights",
+            label: "Components",
+            icon: <PortfolioSticker name="nav-components" className="size-4" />,
+            keywords: ["skyline", "rooftop", "pixel", "playground", "shadcn"],
+            onSelect: go("/#components"),
+          },
           ...(showComponentGallery ? [{
             id: "go-components",
             label: "All components",

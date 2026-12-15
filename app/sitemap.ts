@@ -1,6 +1,7 @@
 import { getEnabledComponents } from "@/config/components";
 import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
+import { showComponentGallery } from "@/config/site-client";
 import { getPosts, postPath } from "@/lib/posts";
 import { MetadataRoute } from "next";
 
@@ -44,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...baseEntries,
-    ...(siteConfig.sectionFlags.components ? componentEntries : []),
+    ...(showComponentGallery ? componentEntries : []),
     ...projectEntries,
     { url: siteConfig.meta.url + "/posts", changeFrequency: "weekly", priority: 0.8 },
     ...postEntries,

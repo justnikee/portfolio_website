@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="270" viewBox="0 0 180 270" text-anchor="middle" fill="#153dba" color="#153dba">
+<title>A Cabinet of Curiosities</title>
+<rect x="0" y="0" width="180" height="270" fill="#faf8f2"/>
+<text x="90" y="35" font-family="Georgia, 'Times New Roman', serif" font-size="26" >A Cabinet</text>
+<text x="90" y="54" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic">of</text>
+<text x="90" y="81" font-family="Georgia, 'Times New Roman', serif" font-size="29" >Curiosities</text>
+<g transform="translate(90 151) scale(1.53)"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M-32 0Q0 -31 32 0Q0 31 -32 0Z"/><circle r="12"/><path d="M0 -21V-35M-12 -19l-5 -10M12 -19l5 -10M-24 -14l-7 -6M24 -14l7 -6M0 21V35M-12 19l-5 10M12 19l5 10M-24 14l-7 6M24 14l7 6"/></g><circle r="6"/><circle cx="2" cy="-2" r="2" fill="white"/></g>
+<text x="90" y="227" font-family="Georgia, 'Times New Roman', serif" font-size="13" >Unusual discoveries</text>
+<text x="90" y="243" font-family="Georgia, 'Times New Roman', serif" font-size="13" >across disciplines.</text>
+</svg>

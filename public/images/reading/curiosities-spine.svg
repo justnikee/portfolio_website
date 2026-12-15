@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="53" height="286" viewBox="0 0 53 286" text-anchor="middle" fill="#153dba" color="#153dba">
+<title>A Cabinet of Curiosities</title>
+<rect x="0" y="0" width="53" height="286" fill="#faf8f2"/>
+<g transform="translate(26.5 29) scale(0.52)"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M-32 0Q0 -31 32 0Q0 31 -32 0Z"/><circle r="12"/><path d="M0 -21V-35M-12 -19l-5 -10M12 -19l5 -10M-24 -14l-7 -6M24 -14l7 -6M0 21V35M-12 19l-5 10M12 19l5 10M-24 14l-7 6M24 14l7 6"/></g><circle r="6"/><circle cx="2" cy="-2" r="2" fill="white"/></g>
+<g transform="translate(20 158) rotate(90)">
+<text x="0" y="0" font-family="Georgia, 'Times New Roman', serif" font-size="19" textLength="209" lengthAdjust="spacingAndGlyphs">A Cabinet of Curiosities</text>
+</g>
+<circle cx="26.5" cy="275" r="3" fill="#153dba"/>
+</svg>

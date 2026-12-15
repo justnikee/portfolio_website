@@ -1,11 +1,6 @@
 import type { ComponentDoc } from "./types";
 
-/** Home page teaser for the /components showcase. */
 export const componentsSectionConfig = {
-  title: "Components by @akoder",
-  /** How many registry entries the home page previews before "See all". */
-  previewCount: 4,
-  seeMoreLabel: "See all",
   /** Copy for the suggestion entry point, dialog, and submit feedback. */
   suggestion: {
     cardTitle: "Suggest a component",
@@ -49,7 +44,7 @@ export const componentsPageBenefits = [
   {
     icon: "terminal",
     title: "Install with shadcn",
-    description: "Add components from @akoder with one command.",
+    description: "Add a component to your project with one command.",
   },
   {
     icon: "code",

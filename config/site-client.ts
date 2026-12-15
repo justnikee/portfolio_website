@@ -2,7 +2,6 @@ import type {
   FooterConfig,
   PersonalInfo,
   PortfolioConfig,
-  TrazoColophonConfig,
 } from "@/config/types";
 
 // Keep the inherited catalog out of the portfolio until the original registry is ready.
@@ -37,18 +36,12 @@ export const bannerClientConfig: PortfolioConfig["banner"] = {
 };
 
 export const footerClientConfig: FooterConfig = {
-  quote: "The soul becomes dyed with the color of its thoughts.",
-  attribution: "Marcus Aurelius",
+  quote: "Ponder and deliberate before you make a move.",
+  attribution: "Sun Tzu",
   credit: "Made with <3 and lots of coffee.",
   artwork: {
     src: "/images/footer-garden-strip.webp",
     width: 1264,
     height: 600,
   },
-};
-
-export const trazoColophonConfig: TrazoColophonConfig = {
-  label: "Explore the Trazo sticker library",
-  ctaLabel: "Explore Trazo",
-  href: "https://trazo.akoder.xyz/library?utm_source=doitnikhil.in&utm_medium=referral&utm_campaign=portfolio_stickers&utm_content=site_colophon",
 };

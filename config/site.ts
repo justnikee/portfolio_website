@@ -2,9 +2,7 @@ import {
   bannerClientConfig,
   footerClientConfig,
   personalClientConfig,
-  showComponentGallery,
   siteUrl,
-  trazoColophonConfig as trazoColophon,
 } from "@/config/site-client";
 import { socialsConfig } from "@/config/socials";
 import type {
@@ -12,7 +10,6 @@ import type {
   AboutItem,
   FooterConfig,
   PortfolioConfig,
-  TrazoColophonConfig,
 } from "@/config/types";
 export const aboutGreetings: AboutGreetings = {
   morning: "Good morning!",
@@ -43,8 +40,6 @@ export const aboutItems: AboutItem[] = [
 ];
 
 export const footerConfig: FooterConfig = footerClientConfig;
-
-export const trazoColophonConfig: TrazoColophonConfig = trazoColophon;
 
 export const siteConfig: PortfolioConfig = {
   meta: {
@@ -131,12 +126,12 @@ export const siteConfig: PortfolioConfig = {
   sectionFlags: {
     socials: true,
     skills: true,
-    components: showComponentGallery,
+    components: true,
     about: true,
     testimonials: false,
     projects: true,
     bookmarks: false,
-    bookshelf: false,
+    bookshelf: true,
     certifications: false,
     insights: false,
     sponsors: false,

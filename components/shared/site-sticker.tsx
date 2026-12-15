@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 export type SiteStickerName =
+  | "repo-chip"
   | "sun-burst"
   | "solid-star"
   | "starfish"

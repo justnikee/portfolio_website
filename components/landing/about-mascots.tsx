@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { pixelSprite } from "@/components/shared/pixel-icon";
 import styles from "./about-mascots.module.css";
 
 const MASCOTS = [
@@ -45,7 +46,7 @@ function MascotArt({ mascot }: { mascot: (typeof MASCOTS)[number] }) {
       </clipPath>
       <g clipPath={`url(#${ledge})`}>
         <g className={styles.body}>
-          <use href={`/icons/sector.svg#mascot-${mascot.id}`} x="8" y="8" width="48" height="36" />
+          <use href={`${pixelSprite}#mascot-${mascot.id}`} x="8" y="8" width="48" height="36" />
           <g className={styles.face}>
             <g className={styles.blink} fill="#61e7ff">
               <rect x="23" y="26" width="4" height="7" />

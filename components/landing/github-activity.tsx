@@ -15,10 +15,7 @@ import {
 } from "react";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import { Star } from "@/components/shared/site-icons";
-import {
-  githubRepoStickers,
-  githubSectionConfig as copy,
-} from "@/config/github";
+import { githubSectionConfig as copy } from "@/config/github";
 import {
   activityColor,
   decodeCompactCalendar,
@@ -93,7 +90,6 @@ type CalendarGridProps = {
   calendar: ActivityCalendar;
   selectedIndex: number;
   dayLabels: DayLabel[];
-  stickerByIndex: Map<number, (typeof githubRepoStickers)[number]>;
   hintId: string;
   gridRef: React.RefObject<HTMLDivElement | null>;
   onPointerOver: (event: PointerEvent<HTMLDivElement>) => void;
@@ -107,7 +103,6 @@ const CalendarGrid = memo(function CalendarGrid({
   calendar,
   selectedIndex,
   dayLabels,
-  stickerByIndex,
   hintId,
   gridRef,
   onPointerOver,
@@ -140,7 +135,6 @@ const CalendarGrid = memo(function CalendarGrid({
             const index = column * 7 + row;
             const day = calendar.days[index];
             const label = dayLabels[index];
-            const stickerName = stickerByIndex.get(index);
             if (day.inRange) {
               const level =
                 day.count === null ? "m" : String(Math.min(day.count, 4));
@@ -153,10 +147,10 @@ const CalendarGrid = memo(function CalendarGrid({
                     data-index={index}
                     className={styles.btn}
                   >
-                    {stickerName ? (
+                    {label.repositories ? (
                       <span aria-hidden="true" className={styles.stickerWrap}>
                         <SiteSticker
-                          name={stickerName}
+                          name={copy.repoSticker}
                           size={12}
                           className={styles.sticker}
                         />
@@ -240,18 +234,6 @@ export function GitHubActivity({
       })),
     [calendar.months],
   );
-
-  const stickerByIndex = useMemo(() => {
-    const map = new Map<number, (typeof githubRepoStickers)[number]>();
-    let rank = 0;
-    for (let index = 0; index < calendar.days.length; index++) {
-      if (calendar.days[index]?.newRepositories?.length) {
-        map.set(index, githubRepoStickers[rank % githubRepoStickers.length]);
-        rank++;
-      }
-    }
-    return map;
-  }, [calendar.days]);
 
   useEffect(() => {
     if (scroller.current)
@@ -531,7 +513,6 @@ export function GitHubActivity({
             calendar={calendar}
             selectedIndex={selectedIndex}
             dayLabels={dayLabels}
-            stickerByIndex={stickerByIndex}
             hintId={hintId}
             gridRef={grid}
             onPointerOver={onGridPointerOver}
@@ -550,7 +531,7 @@ export function GitHubActivity({
           role="tooltip"
           aria-hidden={!tooltipVisible}
           className={cn(
-            "pointer-events-none absolute left-0 top-0 z-50 w-max max-w-xs rounded-md bg-foreground px-3 py-1.5 text-xs text-background will-change-transform",
+            "pointer-events-none absolute left-0 top-0 z-50 w-max max-w-[min(20rem,100%)] rounded-xs bg-foreground px-3 py-1.5 font-mono text-[11px] text-background will-change-transform",
             tooltipMotion,
             tooltipVisible ? "opacity-100" : "opacity-0",
           )}
@@ -594,23 +575,23 @@ export function GitHubActivity({
       )}
 
       <div
-        className="mt-2 flex items-center justify-center gap-1.5 font-mono text-[10px] text-muted-foreground"
+        className="mt-2 flex items-center justify-center gap-1 font-mono text-[10px] text-muted-foreground"
         aria-label={copy.legend}
       >
-        <span>{copy.less}</span>
+        <span className="mr-1">{copy.less}</span>
         {[0, 1, 2, 3, 4].map((level) => (
           <span
             key={level}
             aria-hidden="true"
-            className="size-1.5 rounded-full"
+            className="size-2"
             style={{ backgroundColor: activityColor(level) }}
           />
         ))}
-        <span>{copy.more}</span>
-        {stickerByIndex.size > 0 && (
+        <span className="ml-1">{copy.more}</span>
+        {dayLabels.some((day) => day.repositories) && (
           <span className="ml-2 flex items-center gap-1">
             <SiteSticker
-              name={githubRepoStickers[0]}
+              name={copy.repoSticker}
               size={12}
               className="block shrink-0"
             />

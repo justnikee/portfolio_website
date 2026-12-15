@@ -12,11 +12,11 @@ export function Experience() {
   if (!entries.length) return null;
 
   return (
-    <section aria-labelledby="experience-title" className="border-t border-dashed pt-6">
+    <section aria-labelledby="experience-title">
       <h2 id="experience-title" className="section-heading">
         {experienceSectionConfig.title}
       </h2>
-      <ul className="divide-y border-b">
+      <ul className="divide-y">
         {entries.map((item) => (
           <li key={item.id} className="flex items-start gap-3 px-6 py-4 sm:gap-4">
             <PixelIcon symbol={`art-${item.icon}`} className="mt-1 size-7 shrink-0 sm:size-8" />

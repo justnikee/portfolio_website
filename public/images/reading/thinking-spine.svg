@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="256" viewBox="0 0 40 256" text-anchor="middle" fill="#161316" color="#161316">
+<title>Things I've Been Thinking About</title>
+<rect x="0" y="0" width="40" height="256" fill="#ff592c"/>
+<g transform="translate(20 110) rotate(90)">
+<text x="0" y="-1" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" textLength="193" lengthAdjust="spacingAndGlyphs">THINGS I’VE BEEN</text><text x="0" y="14" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="bold" textLength="193" lengthAdjust="spacingAndGlyphs">THINKING ABOUT</text>
+</g>
+<g transform="translate(20 232) scale(0.46)"><path d="M-25 -15H9V8H-11L-19 16V8H-25Z"/><path d="M-4 -6H25V14H20V21L12 14H-4Z" stroke="#ff592c" stroke-width="2"/></g>
+</svg>

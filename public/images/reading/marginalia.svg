@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="270" viewBox="0 0 180 270" text-anchor="middle" fill="#fff3d8" color="#fff3d8">
+<title>Marginalia</title>
+<rect x="0" y="0" width="180" height="270" fill="#263eb9"/>
+<text x="90" y="23" font-family="'Courier New', monospace" font-size="11" >01</text>
+<g transform="translate(90 97) scale(2.35)"><path transform="rotate(0)" d="M-2 -22H2V22H-2Z"/><path transform="rotate(30)" d="M-2 -22H2V22H-2Z"/><path transform="rotate(60)" d="M-2 -22H2V22H-2Z"/><path transform="rotate(90)" d="M-2 -22H2V22H-2Z"/><path transform="rotate(120)" d="M-2 -22H2V22H-2Z"/><path transform="rotate(150)" d="M-2 -22H2V22H-2Z"/></g>
+<text x="90" y="188" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-style="italic" textLength="154" lengthAdjust="spacingAndGlyphs">Marginalia</text>
+<path d="M22 196Q82 189 158 195" fill="none" stroke="#ff735e" stroke-width="2"/>
+<text x="90" y="228" font-family="Georgia, 'Times New Roman', serif" font-size="13" >Fragments of ideas</text>
+<text x="90" y="243" font-family="Georgia, 'Times New Roman', serif" font-size="13" >worth keeping.</text>
+</svg>

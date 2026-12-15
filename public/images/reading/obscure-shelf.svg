@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="270" viewBox="0 0 180 270" text-anchor="middle" fill="#d1befb" color="#d1befb">
+<title>The Obscure Shelf</title>
+<rect x="0" y="0" width="180" height="270" fill="#251c38"/>
+<text x="90" y="36" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic">The</text>
+<text x="90" y="63" font-family="Georgia, 'Times New Roman', serif" font-size="26" >OBSCURE</text>
+<text x="90" y="91" font-family="Georgia, 'Times New Roman', serif" font-size="26" letter-spacing="3">SHELF</text>
+<g transform="translate(90 158) scale(1.56)"><circle r="28"/><circle cx="12" cy="-9" r="24" fill="#251c38"/><path d="M12 -18 14 -6 23 -4 14 -2 12 9 10 -2 1 -4 10 -6Z"/></g>
+<rect x="60" y="218" width="60" height="1" fill="currentColor"/>
+<text x="90" y="242" font-family="Georgia, 'Times New Roman', serif" font-size="12" font-style="italic">Unconventional reading.</text>
+</svg>

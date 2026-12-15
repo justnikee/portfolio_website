@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { getEnabledComponents } from "@/config/components";
 import { experienceConfig } from "@/config/experience";
-import { githubRepoStickers } from "@/config/github";
+import { githubSectionConfig } from "@/config/github";
 import { skillsConfig } from "@/config/skills";
 import { socialsConfig } from "@/config/socials";
 import { aboutItems } from "@/config/site";
@@ -16,7 +16,7 @@ describe("Portfolio icons", () => {
   it("provides a local symbol for each configured sticker and brand", () => {
     assert.equal(symbols.size, ids.length);
     const stickers = [
-      ...githubRepoStickers,
+      githubSectionConfig.repoSticker,
       ...experienceConfig.map(({ icon }) => icon),
       ...getEnabledComponents().map(({ icon }) => icon),
       ...aboutItems.map(({ illustration }) => illustration),

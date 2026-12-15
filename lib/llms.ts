@@ -21,7 +21,7 @@ import {
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
 import { siteConfig } from "@/config/site";
 import { socialsConfig } from "@/config/socials";
-import { siteUrl } from "@/config/site-client";
+import { showComponentGallery, siteUrl } from "@/config/site-client";
 
 /** House rule: no em dashes anywhere in generated copy. */
 function dedash(input: string): string {
@@ -53,7 +53,7 @@ function enabledProjects(): Project[] {
 }
 
 function enabledComponents(): ComponentDoc[] {
-  return siteConfig.sectionFlags.components ? getEnabledComponents() : [];
+  return showComponentGallery ? getEnabledComponents() : [];
 }
 
 function stackLines(): string[] {
@@ -135,7 +135,7 @@ export function buildLlmsTxt(): string {
     "",
     ...projectIndexLines(),
     "",
-    ...(siteConfig.sectionFlags.components
+    ...(showComponentGallery
       ? ["## Components", "", ...registryPreamble(), "", ...componentIndexLines(), ""]
       : []),
     "## Stack",
@@ -159,7 +159,7 @@ export function buildLlmsTxt(): string {
     "## Optional",
     "",
     `- [Full plain-text version of this site](${siteUrl}/llms-full.txt)`,
-    ...(siteConfig.sectionFlags.components
+    ...(showComponentGallery
       ? [`- [Component registry index](${registryConfig.indexUrl})`]
       : []),
     `- [Sitemap](${siteUrl}/sitemap.xml)`,
@@ -244,7 +244,7 @@ export async function buildLlmsFullTxt(): Promise<string> {
     );
   }
 
-  if (siteConfig.sectionFlags.components) {
+  if (showComponentGallery) {
     sections.push("## Components", "", ...registryPreamble(), "");
   }
 

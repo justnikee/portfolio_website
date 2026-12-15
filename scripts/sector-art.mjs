@@ -8,6 +8,20 @@ export const palette = {
 
 // Hand-drawn motifs for the home page and navigation.
 export const stickers = {
+  "repo-chip": [
+    "...p.pp.p...",
+    ".pppppppppp.",
+    ".poooooooop.",
+    "ppoww~~wwbpp",
+    ".poww~~wwbp.",
+    "ppo~~~~~~bpp",
+    "ppo~~~~~~bpp",
+    ".poww~~wwbp.",
+    "ppoww~~wwbpp",
+    ".pwwwwwwwwp.",
+    ".pppppppppp.",
+    "...p.pp.p...",
+  ],
   chip: [
     "...b.b.b.b...",
     "..#########..",
@@ -210,6 +224,42 @@ export const brands = {
 
 // The component catalog uses miniature objects from the same city.
 export const catalog = {
+  "pixel-skyline": [
+    "....p...........",
+    "....#.....oooo..",
+    "...#v#...oooooo.",
+    "..#hlv#.oooooooo",
+    "..#cwb#.pppppppp",
+    "..#wwb#.........",
+    "..#cwb#..pppppp.",
+    "..#wwb#....####.",
+    "###cwb#####hlvb#",
+    "#lv#ww#hlv#wwww#",
+    "#cw#cw#bwb#cwcw#",
+    "#ww#ww#bpb#wwww#",
+    "#cw#cw#bwb#wwcw#",
+    "#ww#ww#bpb#wwww#",
+    "################",
+    "bbbbbbbbbbbbbbbb",
+  ],
+  "pixel-rooftop": [
+    "...hhh..........",
+    "..hh......c.....",
+    ".hh......ccc....",
+    ".ll.......c.....",
+    "..ll..l.........",
+    "...lll..#....#..",
+    "........##..##..",
+    "........#bbbb#..",
+    "........#cwwc#..",
+    "..###...#www#...",
+    "..#.#...#bbb#...",
+    "....#..#bwbb#...",
+    "....####wwbw#...",
+    ".###############",
+    ".#hlllllllllllv#",
+    "..#bbbbbbbbbbw#.",
+  ],
   "code-block": ".############/#hplclllllllb#/##############/#wwwwwwwwwwww#/#wwwcwwoowcww#/#wwcwwwowwwcw#/#wcwwwowwwwwc#/#wwcwwowwwwcw#/#wwwcoowwwcww#/#wwwwwwwwwwww#/.############",
   "press-button": "......p/..p...p...p/...p.....p//....######/...#hoooop#/..#oppppppp#/..#pppppppp#/.##pppppppp##/#lv########vb#/#bvvvvvvvvvvb#/.############",
   usage: ".############/#hllllllllllv#/#lvvvvvvvvvvb#/#lwwwwwwwwwwb#/#lccccccwwwpb#/#lwwwwwwwwwwb#/#lbbbbbbbbbbb#/#lppvvvoooovb#/.############",
