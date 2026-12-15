@@ -8,6 +8,21 @@ export const palette = {
 
 // Hand-drawn motifs for the home page and navigation.
 export const stickers = {
+  chip: [
+    "...b.b.b.b...",
+    "..#########..",
+    ".#hlllllllv#.",
+    "b#l#######v#b",
+    ".#l#bbbbb#v#.",
+    "b#l#bcccw#v#b",
+    ".#l#bcpww#v#.",
+    "b#l#bcwww#v#b",
+    ".#l#wwwww#v#.",
+    "b#v#######b#b",
+    ".#vvvvbbbbw#.",
+    "..#########..",
+    "...b.b.b.b...",
+  ],
   briefcase: ".....######/....#hllllv#/....#v####b#/.##############/#hllllllllllllv#/#lbbbbbbbbbbbbw#/#lvvvvvvvvvvvvw#/#bvbbb####bbbbw#/#wwwww#cc#wwwww#/#bvvvv####vvvvw#/#bvvvvvvvvvvvvw#/#wbbbbbbbbbbbbw#/.##############",
   battery: "....####/....#vv#/..########/.#hllllllv#/.#l######b#/.#l#wwcc#b#/.#l#wccw#b#/.#l#cccc#b#/.#l#wwcw#b#/.#l#wcww#b#/.#l######b#/.#lvppvvvb#/..########",
   store: ".############/#hoohhhpphhhooh#/#oopoohpphhoopoo#/#ppppppppppppppp#/.###w###w###w###/.#vllllllllllvb#/.#l#cccw#v###vb#/.#l#cchw#v#c#vb#/.#l#hhcw#v#p#vb#/.#l######v#b#vb#/.#vvvvvvvv#b#vb#/.###############",
@@ -183,6 +198,10 @@ export const brands = {
   shadcn: "........@@/.......@@/......@@/.....@@/....@@..@@/...@@..@@/..@@..@@/.@@..@@/@@..@@",
   "better-auth": "@@@@..@@@@/@@@@..@@@@/@@@....@@@/@@@....@@@/@@@@@@@@@@/@@@@@@@@@@/@@@....@@@",
   "ai-sdk": "..@@..@@@@/..@@..@..@/.@@@@.@@@@/.@..@.@..@/@@..@@@@@@",
+  go: "...cccc....ccc/..cc..c...cc.cc/.cc......cc..cc/cc.cccc..cc..cc/cc...cc.cc..cc/.cc.cc..cc.cc/..ccc....ccc",
+  nodejs: ".....cc/....cccc/..ccc..ccc/.cc......cc/cc..cc....cc/cc..ccc...cc/cc..c.cc..cc/cc..c..c..cc/.cc......cc/..ccc..ccc/....cccc/.....cc",
+  codex: "...@@@@@@@@@/..@@.......@@/.@@.........@/@@.@@.......@/@...@@......@/@....@@.....@/@...@@.@@@@.@/@..@@.......@/@@.........@@/.@@@@@@@@@@@",
+  grok: "...........@@/....@@@@@.@@/..@@.....@@/.@@.....@@.@/.@.....@@..@/@@...@@@...@@/@@..@@@....@@/.@.@@......@/..@@......@@/.@@.@@@@@@/@@",
   claude: "....o.o/.o..oo..o/..oooooo/oooooooooo/..oooooo/.o..oo..o/....o.o",
   tanstack: "...pppp/..oooooo/.cccccccc/.bbbbbbbb",
   trpc: "....@@/..@@@@@@/@@..@@..@@/@@..@@..@@/..@@@@@@/....@@",

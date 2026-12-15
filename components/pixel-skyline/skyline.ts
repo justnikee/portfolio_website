@@ -197,7 +197,7 @@ function drawSkyline(
     x += w + random(6);
   }
 
-  // Sector 17 sign and a relay mast framing the crossing.
+  // Station 20 sign and a relay mast framing the crossing.
   const roof = mobile ? rail - 21 : rail - 26;
   tower(sign, roof, 18, 10);
   rect(sign + 4, roof + 2, 11, 11, p.ink);

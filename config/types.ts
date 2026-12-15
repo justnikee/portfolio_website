@@ -133,7 +133,7 @@ export interface TrazoColophonConfig {
   href: string;
 }
 
-export type AboutGreetings = Record<"morning" | "afternoon" | "evening", string>;
+export type AboutGreetings = Record<"morning" | "afternoon" | "evening" | "night", string>;
 
 export interface AboutItem {
   id: string;
@@ -146,7 +146,8 @@ export type SkillCategory =
   | "language"
   | "frontend"
   | "backend"
-  | "workflow-ai";
+  | "motion"
+  | "ai";
 
 export interface SkillCategoryConfig {
   id: SkillCategory;
@@ -174,6 +175,10 @@ export type SkillIcon =
   | "prisma"
   | "trpc"
   | "tanstack"
+  | "go"
+  | "nodejs"
+  | "codex"
+  | "grok"
   | "claude"
   | "cursor"
   | "astro"
@@ -541,7 +546,7 @@ export interface SiteNavigationItem {
   id: string;
   label: string;
   href: string;
-  icon: "home" | "briefcase" | "stack" | "testimonial" | "sparkles";
+  icon: "home" | "briefcase" | "notebook" | "stack" | "testimonial" | "sparkles";
   order: number;
 }
 

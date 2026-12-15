@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { daylight, night } from "@/components/pixel-skyline/pixels";
 import { drawRooftop } from "@/components/landing/sector-rooftop";
 
-describe("Sector 17 rooftop", () => {
+describe("Portfolio rooftop", () => {
   it("keeps the moon, headphones and cat clear of the project link", () => {
     for (const width of [159, 194, 318, 319, 383]) {
       const compact = width < 319;

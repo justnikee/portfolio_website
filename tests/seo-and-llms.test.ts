@@ -12,8 +12,8 @@ import { siteUrl } from "@/config/site-client";
 import { buildLlmsFullTxt, buildLlmsTxt, llmsRoutes } from "@/lib/llms";
 
 describe("SEO routes and llms.txt generators", () => {
-  it("sitemap() returns non-empty, unique, valid HTTPS URLs covering visible routes and projects", () => {
-    const entries = sitemap();
+  it("sitemap() returns non-empty, unique, valid HTTPS URLs covering visible routes and projects", async () => {
+    const entries = await sitemap();
     assert.ok(entries.length > 0);
 
     const urls = entries.map((entry) => entry.url);
@@ -26,6 +26,7 @@ describe("SEO routes and llms.txt generators", () => {
     }
 
     assert.ok(urls.includes(siteUrl));
+    assert.ok(urls.includes(`${siteUrl}/posts`));
     assert.ok(!urls.some((url) => url.startsWith(`${siteUrl}/components`)));
     assert.ok(!urls.includes(`${siteUrl}/testimonials`));
     assert.ok(!urls.includes(`${siteUrl}/sponsor`));

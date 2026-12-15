@@ -46,7 +46,7 @@ export function Skills() {
             key={category.id}
             className={cn(
               "flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-6 px-6 py-3.5 border-b",
-              groupIndex === 3 ? "border-none" : "",
+              groupIndex === categories.length - 1 ? "border-none" : "",
             )}
           >
             <span className="shrink-0 w-36 font-mono text-xs tracking-wider text-muted-foreground">

@@ -122,6 +122,13 @@ export function SiteCommandPalette({
             keywords: ["career", "Cybergineer", "frontend", "employment"],
             onSelect: go("/#experience"),
           },
+          {
+            id: "go-posts",
+            label: "Posts",
+            icon: <PortfolioSticker name="notebook" className="size-4" />,
+            keywords: ["blog", "articles", "writing", "technology"],
+            onSelect: go("/posts"),
+          },
           ...(showComponentGallery ? [{
             id: "go-components",
             label: "All components",

@@ -129,6 +129,8 @@ export function buildLlmsTxt(): string {
         `- ${oneLine(tier.label)}: ${oneLine(tier.value)} (${oneLine(tier.note)})`,
     ),
     "",
+    `[Posts](${siteUrl}/posts)`,
+    "",
     "## Projects",
     "",
     ...projectIndexLines(),
@@ -219,7 +221,7 @@ export async function buildLlmsFullTxt(): Promise<string> {
     );
   }
 
-  sections.push("## Projects", "");
+  sections.push(`[Posts](${siteUrl}/posts)`, "", "## Projects", "");
 
   for (const project of enabledProjects()) {
     const links = [

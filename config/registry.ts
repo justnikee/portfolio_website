@@ -14,7 +14,7 @@ export { siteUrl };
 export const repoBlobUrl = "https://github.com/justnikee/portfolio_website/blob/main";
 
 export const registryConfig = {
-  name: "sector-17",
+  name: "doitnikhil",
   // Direct URLs work before a namespace has been registered.
   namespace: null as string | null,
   indexUrl: `${siteUrl}/r/registry.json`,

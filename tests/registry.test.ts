@@ -30,7 +30,7 @@ interface RegistryIndex {
 const ROOT = process.cwd();
 const PUBLIC_R_DIR = path.join(ROOT, "public", "r");
 
-describe("Sector 17 registry integrity", () => {
+describe("Portfolio registry integrity", () => {
   const rawRootRegistry = readFileSync(path.join(ROOT, "registry.json"), "utf-8");
   const rootRegistry = JSON.parse(rawRootRegistry) as RegistryIndex;
 

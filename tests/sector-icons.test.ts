@@ -12,7 +12,7 @@ const source = readFileSync("public/icons/sector.svg", "utf8");
 const ids = Array.from(source.matchAll(/<symbol id="([^"]+)"/g), (match) => match[1]);
 const symbols = new Set(ids);
 
-describe("Sector 17 icons", () => {
+describe("Portfolio icons", () => {
   it("provides a local symbol for each configured sticker and brand", () => {
     assert.equal(symbols.size, ids.length);
     const stickers = [
@@ -21,7 +21,7 @@ describe("Sector 17 icons", () => {
       ...getEnabledComponents().map(({ icon }) => icon),
       ...aboutItems.map(({ illustration }) => illustration),
       "nav-home", "nav-components", "nav-testimonials", "nav-sponsor",
-      "work-open", "work-closed", "coffee", "earth", "peace-hand", "app-badge", "crt-monitor",
+      "work-open", "work-closed", "coffee", "earth", "peace-hand", "app-badge", "crt-monitor", "chip", "terminal", "notebook",
     ];
     for (const name of stickers) assert.ok(symbols.has(`art-${name}`), name);
     for (const { icon } of [...skillsConfig, ...socialsConfig]) {

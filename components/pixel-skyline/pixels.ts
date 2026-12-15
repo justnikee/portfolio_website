@@ -27,8 +27,8 @@ export const night = {
   ice: rgb(0x68f9ff), rose: rgb(0xff589e), peach: rgb(0xffac6a),
 };
 
-// Five rows of the Sector 17 station sign, read from the high bit.
-export const digits = [0b0100111, 0b1100001, 0b0100010, 0b0100010, 0b1110100];
+// Station 20, two 3 by 5 glyphs with a one-cell gap.
+export const digits = [0b1110111, 0b0010101, 0b1110101, 0b1000101, 0b1110111];
 
 export type SkylinePalette = Partial<Record<keyof typeof daylight, `#${string}`>>;
 

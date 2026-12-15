@@ -5,7 +5,7 @@ import { profileBannerLayout } from "@/config/profile-banner";
 
 const drawSkyline = createSkylineRenderer({ orientation: "inverted", layout: profileBannerLayout });
 
-describe("Sector 17 banner", () => {
+describe("Portfolio banner", () => {
   it("reaches the top edge, stays still behind controls and leaves room before the intro", () => {
     for (const width of [159, 187, 194, 319, 382, 383]) {
       const height = width < 319 ? 68 : 82;
@@ -17,7 +17,7 @@ describe("Sector 17 banner", () => {
         assert.ok(pixels.subarray(0, width).every(Boolean), "full-width skyline at the top");
         for (let y = height === 68 ? 8 : 10; y < (height === 68 ? 25 : 28); y++) {
           const row = pixels.subarray(y * width, (y + 1) * width);
-          const left = width === 383 ? 216 : 35;
+          const left = width === 383 ? 262 : 35;
           const baseline = still.subarray(y * width, (y + 1) * width);
           assert.deepEqual(row.subarray(0, left), baseline.subarray(0, left), "logo and navigation");
           assert.deepEqual(row.subarray(-79), baseline.subarray(-79), "header actions");

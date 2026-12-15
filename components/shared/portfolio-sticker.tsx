@@ -1,7 +1,7 @@
 import { PixelIcon } from "./pixel-icon";
 import type { ComponentIcon } from "@/config/types";
 
-export type NavigationStickerName = "briefcase" | "nav-home" | "nav-components" | "nav-testimonials" | "nav-sponsor";
+export type NavigationStickerName = "notebook" | "briefcase" | "nav-home" | "nav-components" | "nav-testimonials" | "nav-sponsor";
 
 export type DiscordActivityStickerName =
   | "activity-music"

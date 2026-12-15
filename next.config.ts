@@ -4,6 +4,7 @@ import { showComponentGallery } from "./config/site-client";
 // <!-- next-upgrade: security; path="." -->
 const isDev = process.env.NODE_ENV === "development";
 
+const postsOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   {
@@ -44,6 +45,7 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
+      ...(postsOrigin ? [new URL("/storage/v1/object/public/post-images/**", postsOrigin)] : []),
       { hostname: "i.scdn.co" },
       { hostname: "cdn.discordapp.com" },
       { hostname: "wsrv.nl" },
@@ -69,6 +71,10 @@ const nextConfig: NextConfig = {
         { source: "/components", destination: "/#projects", permanent: false },
         { source: "/components/:path((?!pixel-skyline$).+)", destination: "/#projects", permanent: false },
       ]),
+      { source: "/work", destination: "/#projects", permanent: true },
+      { source: "/work/anviora", destination: "/project/anviora", permanent: true },
+      { source: "/about", destination: "/#about", permanent: true },
+      { source: "/contact", destination: "/#socials", permanent: true },
       { source: "/testimonials/:path*", destination: "/#about", permanent: false },
       { source: "/sponsor/:path*", destination: "/#socials", permanent: false },
     ];

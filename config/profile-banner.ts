@@ -1,5 +1,5 @@
 export const profileBannerConfig = {
-  label: "Upside-down pixel skyline of a futuristic Sector 17 with a passing metro and a striped sunset",
+  label: "Upside-down pixel skyline with a station 20 sign, a passing metro and a striped sunset",
   profileLabel: "Animate my profile sticker",
   profileSoundSrc: "/profile-pop.mp3",
 };
@@ -13,7 +13,7 @@ export function profileBannerLayout(width: number, height: number) {
   return {
     sunPosition: tabs ? 0.665 : compact ? 0.4 : 0.48,
     quietAreas: [
-      { x: 0, width: tabs ? 216 : 36, ...band },
+      { x: 0, width: tabs ? 262 : 36, ...band },
       { x: width - 80, width: 80, ...band },
     ],
   };

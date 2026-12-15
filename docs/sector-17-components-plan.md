@@ -1,6 +1,6 @@
-# Sector 17 component launch plan
+# Portfolio component launch plan
 
-**Ship the skyline first.** A developer should be able to preview it, install it in an empty React project and get a working animated header without copying any portfolio files by hand. Use “Sector 17” as a working title until the public name is chosen.
+**Ship the skyline first.** A developer should be able to preview it, install it in an empty React project and get a working animated header without copying any portfolio files by hand. Use the portfolio name for the registry.
 
 ## Current visibility
 

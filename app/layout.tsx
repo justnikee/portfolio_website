@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/shared/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { heroConfig } from "@/config/hero";
 import { siteConfig } from "@/config/site";
+import { skillsConfig } from "@/config/skills";
 import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 import { Metadata, Viewport } from "next";
@@ -117,7 +118,7 @@ const jsonLd = {
       worksFor: { "@type": "Organization", name: "Cybergineer Solutions" },
       homeLocation: { "@type": "Place", name: siteConfig.personal.location.label },
       description: heroConfig.description,
-      knowsAbout: ["Next.js", "React", "TypeScript", "Prisma", "Supabase", "Tailwind CSS", "Astro", "Three.js", "GSAP"],
+      knowsAbout: skillsConfig.filter(skill => skill.enabled !== false).map(skill => skill.name),
       sameAs: socialsConfig.flatMap((profile) =>
         profile.enabled !== false && profile.action === "external" && profile.href
           ? [profile.href]

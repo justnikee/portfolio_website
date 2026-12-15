@@ -1,9 +1,17 @@
 import { getEnabledComponents } from "@/config/components";
 import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
+import { getPosts, postPath } from "@/lib/posts";
 import { MetadataRoute } from "next";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 60;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPosts().catch(() => []);
+  const postEntries: MetadataRoute.Sitemap = posts.map(post => ({
+    url: siteConfig.meta.url + postPath(post.slug),
+    lastModified: new Date(post.updated_at || post.published_at || post.created_at),
+  }));
   const baseEntries: MetadataRoute.Sitemap = siteConfig.meta.sitemap.map(
     (item) => ({
       ...item,
@@ -38,5 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...baseEntries,
     ...(siteConfig.sectionFlags.components ? componentEntries : []),
     ...projectEntries,
+    { url: siteConfig.meta.url + "/posts", changeFrequency: "weekly", priority: 0.8 },
+    ...postEntries,
   ];
 }

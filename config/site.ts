@@ -15,9 +15,10 @@ import type {
   TrazoColophonConfig,
 } from "@/config/types";
 export const aboutGreetings: AboutGreetings = {
-  morning: "Good morning !",
-  afternoon: "Good afternoon !",
-  evening: "Good evening !",
+  morning: "Good morning!",
+  afternoon: "Good afternoon!",
+  evening: "Good evening!",
+  night: "Up late too?",
 };
 
 export const aboutItems: AboutItem[] = [
@@ -147,7 +148,7 @@ export const siteConfig: PortfolioConfig = {
   },
   banner: bannerClientConfig,
   about: {
-    title: "Hello there !",
+    title: "Hello there!",
     body: aboutItems.map(({ lead, body }) => `${lead} ${body}`).join(" "),
   },
   services: {

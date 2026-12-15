@@ -26,9 +26,11 @@ reasonable default, note the assumption, and keep moving.
 
 ## 2. What this is
 
-Nikhil Thakur’s Sector 17 portfolio runs at the repository root. The
+Nikhil Thakur’s portfolio runs at the repository root. The
 Pixel skyline playground is available directly at `/components/pixel-skyline`.
-Keep the catalog hidden until launch. The pre-redesign version is preserved
+Keep the catalog hidden until launch. Published writing lives at `/posts` and
+`/posts/[slug]`. The server reads published articles using the anonymous
+Supabase key. Use the same station 20 glyphs in both city scenes. The pre-redesign version is preserved
 on `codex/portfolio-before-redesign-2026-12-15`.
 
 - Repository: github.com/justnikee/portfolio_website
@@ -46,7 +48,7 @@ on `codex/portfolio-before-redesign-2026-12-15`.
 | Styling | Tailwind 4 via `@tailwindcss/postcss`, plus `@tailwindcss/typography` and `tw-animate-css` |
 | Primitives | Radix UI and Base UI, vendored into `components/ui/`; Vaul for the mobile suggestion drawer |
 | Motion | Motion 12 |
-| Icons | The Sector 17 pixel sprite in `public/icons/sector.svg` is built from `scripts/sector-art.mjs` with `npm run sector:icons`. Use `PixelIcon` for site artwork and `site-icons.tsx` for controls. Published components and demos retain their own icons. |
+| Icons | The portfolio pixel sprite in `public/icons/sector.svg` is built from `scripts/sector-art.mjs` with `npm run sector:icons`. Use `PixelIcon` for site artwork and `site-icons.tsx` for controls. Published components and demos retain their own icons. |
 | Fonts | DM Sans (body), Geist Mono, and Instrument Serif; OG TTFs in `lib/fonts/` |
 | Theming | `next-themes`, class-based dark mode |
 | Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
@@ -297,7 +299,7 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   44px target intact. The candle flame, wax drip, Vader swap, and
   corner spider web are removed. The hero text and footer
   quote words are deliberate exceptions and keep their blur-to-sharp resolve.
-  The hero banner renders a full-bleed pixel skyline of an imagined Sector 17
+  The hero banner renders a full-bleed pixel skyline with a station 20 sign
   (`components/pixel-skyline/pixel-scene.tsx` and `skyline.ts`) flush at the
   top of `<main>`. The stage is 136px tall on mobile and 164px from the small
   breakpoint. Keep the navigation area clear in both themes. It uses a 2px
@@ -403,7 +405,7 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   still after entering, and all artwork adapts to dark mode. Reduced motion
   and no JavaScript show the final scene and text immediately.
 - The shared footer stays within the page frame as a sibling of main.
-  The quote, email, credit and Trazo link sit above a Sector 17 rooftop.
+  The quote, email, credit and Trazo link sit above a pixel rooftop.
   The rooftop and header share the 2px canvas grid, dither and palette in
   `components/pixel-skyline/pixel-scene.tsx` and `pixels.ts`. The rooftop
   illustration in `sector-rooftop.ts` is 192px tall on mobile and 208px from

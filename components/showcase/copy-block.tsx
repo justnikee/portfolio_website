@@ -18,7 +18,7 @@ import { useCopy } from "@/lib/use-copy";
 import { CopyStatusIcon } from "@/components/showcase/copy-status-icon";
 import { PM_ICONS } from "@/components/showcase/pm-icons";
 
-const STORAGE_KEY = "sector-17:package-manager";
+const STORAGE_KEY = "doitnikhil:package-manager";
 const DEFAULT_MANAGER: PackageManager = "npm";
 
 /**
