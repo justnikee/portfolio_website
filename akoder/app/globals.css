@@ -1,0 +1,740 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source not "../public";
+@source not "../registry.json";
+@source not "../agents.md";
+@source not "../advisor-plans";
+@source not "../dithered-isometric-scenes";
+@source not "../scripts";
+@source not "../CHANGELOG.md";
+@source not "../README.md";
+@source not "../.kiro";
+@source not "../.zcode";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-diwali-flame: var(--diwali-flame);
+  --color-diwali-gold: var(--diwali-gold);
+  --color-diwali-petal: var(--diwali-petal);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --animate-wave: wave .5s ease-in-out infinite;
+}
+
+:root {
+  /* Width of the centered site frame. The sticky header and the route `<main>`
+     both read it, so a route can widen the column without the header drifting
+     out of alignment. `/components` switches it in card view. */
+  --frame-max-w: 48rem;
+  --not-found-paper: oklch(1 0 0);
+  --not-found-button: oklch(0.94 0 0);
+  --motion-duration-fast: 180ms;
+  --motion-duration-base: 220ms;
+  --motion-duration-slow: 280ms;
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: oklch(0.52 0.15 150);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.808 0.114 19.571);
+  --chart-2: oklch(0.637 0.237 25.331);
+  --chart-3: oklch(0.577 0.245 27.325);
+  --chart-4: oklch(0.505 0.213 27.518);
+  --chart-5: oklch(0.444 0.177 26.899);
+  --radius: 0.45rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --verse-text-blend: multiply;
+  --heatmap-level-0: oklch(0.92 0 0);
+  --heatmap-level-1: oklch(0.882 0.057 254.128);
+  --heatmap-level-2: oklch(0.707 0.165 254.624);
+  --heatmap-level-3: oklch(0.488 0.243 264.376);
+  --heatmap-level-4: oklch(0.379 0.146 265.522);
+  --scrollbar-thumb: oklch(0.87 0 0);
+  --scrollbar-thumb-hover: oklch(0.78 0 0);
+  --logo-wax-light: oklch(0.96 0.11 95);
+  --logo-wax-gold: oklch(0.87 0.17 85);
+  --logo-wax-amber: oklch(0.77 0.18 65);
+  --logo-wax-shadow: oklch(0.59 0.17 43);
+  --logo-flame: oklch(0.7 0.2 43);
+  --logo-flame-core: oklch(0.99 0.035 100);
+  --logo-wick: oklch(0.3 0.04 48);
+  --mascot-teal: oklch(0.86 0.065 205);
+  --mascot-teal-shade: oklch(0.65 0.085 215);
+  --mascot-sun: oklch(0.91 0.105 93);
+  --mascot-sun-shade: oklch(0.76 0.15 84);
+  --mascot-peach: oklch(0.82 0.095 48);
+  --mascot-peach-shade: oklch(0.66 0.135 42);
+  --mascot-mint: oklch(0.83 0.065 166);
+  --mascot-mint-shade: oklch(0.62 0.075 172);
+  --mascot-lilac: oklch(0.73 0.12 295);
+  --mascot-lilac-shade: oklch(0.54 0.17 292);
+  --mascot-ink: oklch(0.23 0.02 265);
+  --mascot-glint: oklch(0.99 0.01 95);
+  --mascot-blush: oklch(0.72 0.13 15);
+  --mascot-claude: oklch(0.7 0.15 48);
+  --mascot-claude-shade: oklch(0.55 0.14 42);
+  --mascot-claude-snout: oklch(0.86 0.07 55);
+  --mascot-hat: oklch(0.34 0.045 55);
+  --mascot-hat-shade: oklch(0.25 0.035 55);
+  --mascot-glass: oklch(0.62 0.012 250);
+  --mascot-glass-lens: oklch(0.92 0.02 220 / 0.35);
+  --diwali-flame: oklch(0.77 0.17 65);
+  --diwali-gold: oklch(0.88 0.12 85);
+  --diwali-petal: oklch(0.7 0.15 355);
+  --footer-earth-deep: 19 54 103;
+  --footer-earth-ocean: 35 112 190;
+  --footer-earth-light: 169 220 249;
+  --footer-earth-cloud: 246 251 255;
+  --hero-wave-stop-1: 30 39 54;
+  --hero-wave-stop-2: 19 54 103;
+  --hero-wave-stop-3: 35 112 190;
+  --hero-wave-stop-4: 142 196 232;
+  --hero-wave-stop-5: 216 118 82;
+  --meadow-field: oklch(0.82 0.165 84);
+  --meadow-field-shade: oklch(0.766 0.16 75.3);
+  --meadow-field-speck: oklch(0.705 0.154 67.4);
+  --meadow-field-glow: oklch(0.883 0.158 91.4);
+  --meadow-field-shadow: oklch(0.668 0.141 72.1);
+  --meadow-grass: oklch(0.645 0.129 123);
+  --meadow-hedge: oklch(0.569 0.139 143.1);
+  --meadow-road: oklch(0.883 0.034 43.5);
+  --meadow-road-track: oklch(0.819 0.044 39.8);
+  --meadow-sand: oklch(0.819 0.11 82.3);
+  --meadow-water: oklch(0.519 0.115 244.7);
+  --meadow-water-deep: oklch(0.453 0.106 246.2);
+  --meadow-water-light: oklch(0.646 0.112 240.3);
+  --meadow-forest-deep: oklch(0.332 0.055 167.2);
+  --meadow-leaf-1: oklch(0.432 0.087 155.5);
+  --meadow-leaf-2: oklch(0.502 0.102 152.2);
+  --meadow-leaf-3: oklch(0.588 0.124 147.1);
+  --meadow-leaf-4: oklch(0.655 0.134 142.1);
+  --meadow-leaf-5: oklch(0.43 0.057 178.6);
+  --meadow-leaf-6: oklch(0.509 0.038 193.7);
+  --meadow-leaf-light: oklch(0.825 0.137 131.2);
+  --meadow-roof: oklch(0.62 0.183 14.9);
+  --meadow-roof-shade: oklch(0.525 0.165 13.3);
+  --meadow-wall: oklch(0.937 0.014 53.3);
+  --meadow-bird: oklch(0.471 0.089 94.8);
+  --meadow-car: oklch(0.981 0.005 106.5);
+  --meadow-car-shade: oklch(0.883 0.011 106.6);
+  --meadow-glass: oklch(0.365 0.028 248.6);
+  --meadow-tail-light: oklch(0.589 0.194 19.6);
+  --meadow-beam: oklch(0.956 0.074 95.9);
+  --meadow-beam-opacity: 0;
+}
+
+.dark {
+  --not-found-paper: oklch(0 0 0);
+  --not-found-button: oklch(0.22 0 0);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --verse-text-blend: screen;
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.707 0.165 254.624);
+  --primary-foreground: oklch(0.379 0.146 265.522);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --success: oklch(0.75 0.18 155);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.808 0.114 19.571);
+  --chart-2: oklch(0.637 0.237 25.331);
+  --chart-3: oklch(0.577 0.245 27.325);
+  --chart-4: oklch(0.505 0.213 27.518);
+  --chart-5: oklch(0.444 0.177 26.899);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.707 0.165 254.624);
+  --sidebar-primary-foreground: oklch(0.379 0.146 265.522);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --heatmap-level-0: oklch(0.28 0 0);
+  --heatmap-level-1: oklch(0.379 0.08 254.128);
+  --heatmap-level-2: oklch(0.488 0.14 254.624);
+  --heatmap-level-3: oklch(0.627 0.18 264.376);
+  --heatmap-level-4: oklch(0.707 0.165 254.624);
+  --scrollbar-thumb: oklch(0.34 0 0);
+  --scrollbar-thumb-hover: oklch(0.45 0 0);
+  --hero-wave-stop-1: 28 42 66;
+  --hero-wave-stop-2: 38 88 156;
+  --hero-wave-stop-3: 84 156 232;
+  --hero-wave-stop-4: 184 224 250;
+  --hero-wave-stop-5: 235 148 104;
+  --meadow-field: oklch(0.561 0.129 84);
+  --meadow-field-shade: oklch(0.526 0.125 75.3);
+  --meadow-field-speck: oklch(0.485 0.12 67.4);
+  --meadow-field-glow: oklch(0.603 0.123 91.4);
+  --meadow-field-shadow: oklch(0.461 0.11 72.1);
+  --meadow-grass: oklch(0.446 0.101 123);
+  --meadow-hedge: oklch(0.395 0.108 143.1);
+  --meadow-road: oklch(0.603 0.026 43.5);
+  --meadow-road-track: oklch(0.561 0.034 39.8);
+  --meadow-sand: oklch(0.56 0.086 82.3);
+  --meadow-water: oklch(0.363 0.09 244.7);
+  --meadow-water-deep: oklch(0.319 0.083 246.2);
+  --meadow-water-light: oklch(0.446 0.087 240.3);
+  --meadow-forest-deep: oklch(0.239 0.043 167.2);
+  --meadow-leaf-1: oklch(0.305 0.068 155.5);
+  --meadow-leaf-2: oklch(0.351 0.079 152.2);
+  --meadow-leaf-3: oklch(0.408 0.097 147.1);
+  --meadow-leaf-4: oklch(0.453 0.104 142.1);
+  --meadow-leaf-5: oklch(0.304 0.044 178.6);
+  --meadow-leaf-6: oklch(0.356 0.03 193.7);
+  --meadow-leaf-light: oklch(0.565 0.107 131.2);
+  --meadow-roof: oklch(0.429 0.143 14.9);
+  --meadow-roof-shade: oklch(0.367 0.129 13.3);
+  --meadow-wall: oklch(0.639 0.011 53.3);
+  --meadow-bird: oklch(0.331 0.069 94.8);
+  --meadow-car: oklch(0.9 0.005 106.5);
+  --meadow-car-shade: oklch(0.76 0.008 106.6);
+  --meadow-glass: oklch(0.261 0.022 248.6);
+  --meadow-tail-light: oklch(0.6 0.2 19.6);
+  --meadow-beam: oklch(0.956 0.074 95.9);
+  --meadow-beam-opacity: 0.55;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply  selection:bg-gray-400 selection:text-white bg-background text-foreground;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+html,
+body {
+    scrollbar-gutter:auto;
+}
+
+body:has([data-not-found]) [data-frame-gutters] {
+  display: none;
+}
+
+body:has([data-not-found]) [data-site-frame] {
+  max-width: none;
+}
+
+body:has([data-not-found]) [data-site-surface] {
+  border: 0;
+  background: transparent;
+}
+
+body:has([data-project-page]) [data-frame-gutters] {
+  display: none;
+}
+
+body:has([data-project-page]) [data-site-surface] {
+  border: 0;
+  background: transparent;
+}
+
+@layer components {
+  .section-heading {
+    @apply text-xl font-semibold border-y border-dashed bg-muted/20 px-6 py-2;
+  }
+
+  /* -------------------------------------------------------------------------
+     Testimonial marquee (components/landing/testimonials.tsx)
+
+     Two identical copies of the row sit side by side, and the track moves by
+     exactly half its own width, so the loop is seamless with no per-frame JS.
+     Each row sets its duration from its item count to keep both rows at the
+     same px/s. Hover slowdown changes the running animation's playback rate.
+  ------------------------------------------------------------------------- */
+  .testimonial-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-left var(--marquee-duration, 60s) linear infinite;
+    will-change: transform;
+  }
+
+  .testimonial-marquee[data-reverse="true"] {
+    animation-name: marquee-right;
+  }
+
+  .testimonial-marquee[data-paused="true"] {
+    animation-play-state: paused;
+    will-change: auto;
+  }
+
+  @media (width >= 48rem) {
+    .testimonial-marquee {
+      animation-duration: var(--marquee-duration-md, var(--marquee-duration, 60s));
+    }
+  }
+
+  .micro-transition {
+    transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: var(--motion-duration-base);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  .micro-transition-slow {
+    transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+    transition-duration: var(--motion-duration-slow);
+    transition-timing-function: var(--motion-ease-smooth);
+  }
+
+  .micro-press {
+    transition-property: transform;
+    transition-duration: var(--motion-duration-fast);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  .micro-press:active {
+    transform: scale(0.992);
+  }
+  /* -------------------------------------------------------------------------
+     Liquid glass (components/landing/visitor-counter-odometer.tsx)
+
+     The no-WebGL take on Apple's liquid glass. The pane is a tinted frost:
+     a translucent theme background with a short blur and a saturation boost,
+     so the footer artwork behind it bleeds through as color instead of shape.
+     The specular rim is inset shadows, one highlight per edge, so no border
+     is added (§10). Chromium also paints SVG filter references inside
+     backdrop-filter, so there the backdrop bends through a turbulence
+     displacement map for the refraction. Everywhere else the tint and the
+     rim still read as glass, just without the wobble.
+  ------------------------------------------------------------------------- */
+  .liquid-glass {
+    background-color: color-mix(in oklab, var(--background) 55%, transparent);
+    -webkit-backdrop-filter: blur(3px) saturate(160%);
+    backdrop-filter: blur(3px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.35),
+      inset 0 -1px 0 0 rgb(255 255 255 / 0.14),
+      0 10px 28px -12px rgb(0 0 0 / 0.35);
+  }
+
+  /* -------------------------------------------------------------------------
+     Bottom fade (app/page.tsx)
+
+     A lightweight gradient fade for the fixed bottom edge, avoiding per-frame
+     backdrop-filter repaints while scrolling. Pairs with PixelDissolve.
+  ------------------------------------------------------------------------- */
+  .bottom-blur {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    height: calc(80px + env(safe-area-inset-bottom));
+    background-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in oklab, var(--background) 72%, transparent) 55%,
+      var(--background) 100%
+    );
+  }
+
+  @media (width < 48rem) {
+    .bottom-blur {
+      height: calc(24px + env(safe-area-inset-bottom));
+    }
+  }
+
+  .blueprint-bg {
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.015) 10px, rgba(0,0,0,0.015) 11px),
+      repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(0,0,0,0.015) 10px, rgba(0,0,0,0.015) 11px);
+  }
+
+  .dark .blueprint-bg {
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.01) 10px, rgba(255,255,255,0.01) 11px),
+      repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,0.01) 10px, rgba(255,255,255,0.01) 11px);
+  }
+
+  /* -------------------------------------------------------------------------
+     Frame gutters (components/frame-gutters.tsx)
+
+     Dot-grid decoration for the dead space either side of the centered column
+     on wide viewports. Drawn entirely with background gradients — no borders,
+     so the gutters never double up on an edge the frame already owns (§10).
+     Colors come from theme tokens so both themes track on their own.
+  ------------------------------------------------------------------------- */
+  .frame-gutter-dots {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--muted-foreground) 24%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 14px 14px;
+  }
+
+  /* The same grid in the accent color, revealed only inside a soft circle
+     around the pointer. Origin and size have to match `.frame-gutter-dots`
+     exactly, or the lit dots drift off the muted ones underneath.
+     `--gutter-x/y` are written per band by components/frame-gutters.tsx. */
+  .frame-gutter-dots-lit {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--primary) 75%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 14px 14px;
+    opacity: var(--gutter-lit, 0);
+    mask-image: radial-gradient(
+      circle 7.5rem at var(--gutter-x, -50%) var(--gutter-y, -50%),
+      black,
+      transparent 70%
+    );
+    transition: opacity var(--motion-duration-slow) var(--motion-ease-standard);
+  }
+
+  /* -------------------------------------------------------------------------
+     Preview box (app/components/[id]/preview-box.tsx)
+
+     Both panes stay mounted in one grid cell for the lifetime of the box.
+     Toggling a tab only flips a `data-active` attribute, so the demo subtree
+     is never torn down and rebuilt, and the box height — resolved once from
+     the in-flow preview pane — never changes. That is what kills the tab
+     switch jank: no remount, no collapse frame, no CLS.
+  ------------------------------------------------------------------------- */
+  .preview-box {
+    /* Reflow and paint stay inside the box: resizing the demo or scrolling the
+       code pane can't invalidate the layout of the surrounding document. */
+    contain: layout paint style;
+  }
+
+  .preview-body {
+    --preview-min-h: clamp(200px, 30vh, 300px);
+    /* Ceiling — tall demos scroll inside the pane instead of stretching the
+       box, so every component gets a similar-sized stage. */
+    --preview-max-h: clamp(420px, 62vh, 560px);
+    display: grid;
+    grid-template-areas: "pane";
+    /* Floor for small previews — the ceiling lives on the panes via
+       max-height, where tall previews scroll inside instead of stretching. */
+    min-height: var(--preview-min-h);
+  }
+
+  /* `svh` (not `vh`) so mobile URL-bar collapse can't resize the box. */
+  @supports (height: 1svh) {
+    .preview-body {
+      --preview-min-h: clamp(200px, 30svh, 300px);
+      --preview-max-h: clamp(420px, 62svh, 560px);
+    }
+  }
+
+  .preview-pane {
+    grid-area: pane;
+    /* Long lines in the code pane must not widen the single grid track. */
+    min-width: 0;
+    /* Ceiling — content taller than this scrolls inside the pane. */
+    max-height: var(--preview-max-h);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Only opacity/transform animate, so the fade stays on the compositor.
+       `visibility` is delayed to the end of the fade — it drops the hidden
+       pane from the tab order and the a11y tree without interrupting it. */
+    transition:
+      opacity var(--motion-duration-fast) var(--motion-ease-standard),
+      transform var(--motion-duration-fast) var(--motion-ease-standard),
+      visibility 0s linear var(--motion-duration-fast);
+  }
+
+  .preview-pane[data-active="true"] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    /* No delay on the way in — the pane must appear before it fades. */
+    transition-delay: 0s;
+  }
+
+  .preview-pane[data-active="false"] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    pointer-events: none;
+  }
+
+  /* Out of flow on purpose: the code pane's full scrollHeight must not feed
+     back into the shared row height, or the box would jump every time a
+     longer file is shown. `inset: 0` makes it inherit whatever height the
+     preview pane resolved. */
+  .preview-pane--code {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    scrollbar-width: none !important;
+    /* Scroll chaining inside the code pane never scrolls the page behind it. */
+    overscroll-behavior: contain;
+    contain: layout paint;
+  }
+  .preview-pane--code::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .preview-pane {
+      transition: none;
+    }
+  }
+
+}
+
+/* Shiki / rehype-pretty-code token theming — driven by the project's class-based dark mode. */
+/* `.shiki` covers raw codeToHtml output (e.g. the PreviewBox code tab);      */
+/* `code[data-theme*=" "]` covers rehype-pretty-code output in markdown docs. */
+code[data-theme*=" "],
+pre.shiki {
+  background-color: transparent !important;
+}
+code[data-theme*=" "] span,
+.shiki span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+  text-decoration: var(--shiki-light-text-decoration);
+}
+.dark code[data-theme*=" "] span,
+.dark .shiki span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+  text-decoration: var(--shiki-dark-text-decoration);
+}
+[data-rehype-pretty-code-figure] {
+  margin: 0;
+  border: 0;
+  background-color: transparent;
+}
+[data-rehype-pretty-code-figure] pre {
+  background-color: transparent;
+  padding: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none !important;
+}
+[data-rehype-pretty-code-figure] pre::-webkit-scrollbar {
+  display: none !important;
+}
+[data-rehype-pretty-code-figure] code {
+  display: grid;
+  background-color: transparent;
+  counter-reset: line;
+  white-space: pre;
+}
+[data-rehype-pretty-code-figure] code[data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--muted-foreground);
+}
+[data-rehype-pretty-code-figure] [data-highlighted-line] {
+  background-color: color-mix(in oklab, var(--muted-foreground) 8%, transparent);
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  border-left: 2px solid var(--primary);
+}
+[data-rehype-pretty-code-figure] [data-highlighted-chars] {
+  background-color: color-mix(in oklab, var(--primary) 12%, transparent);
+  border-radius: 4px;
+  padding: 0.05rem 0.25rem;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
+}
+
+@keyframes wave {
+  0% { transform: rotate(0deg); }
+  10% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  30% { transform: rotate(14deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
+  60% { transform: rotate(0deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(220 10% 40%) transparent;
+}
+
+/* WebKit (Chrome, Edge, Safari) */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: hsl(220 10% 40%);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(220 10% 30%);
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Entrance reveals (`lib/motion.ts`) are inline styles written by Motion, so
+     the rules above never reach them. Pin the resolved state instead: an
+     `!important` declaration outranks an inline style. */
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  /* The signature draws itself on scroll. Reduced motion shows the finished
+     stroke immediately, including before hydration. */
+  .signature-path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Skip to content link */
+.skip-to-content {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 8px 16px;
+  z-index: 100;
+  transition: top 0.2s ease;
+}
+
+.skip-to-content:focus {
+  top: 0;
+}
