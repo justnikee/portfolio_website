@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "You paid for a supporter spot. Add your display name, link, and logo.",
   openGraph: {
     type: "website",
-    title: "Claim Your Seat | Aditya Ojha",
+    title: "Claim Your Seat | Nikhil Thakur",
     description:
       "You paid for a supporter spot. Add your display name, link, and logo.",
     url: `${siteConfig.meta.url}/sponsor/claim`,
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Claim Your Seat | Aditya Ojha",
+    title: "Claim Your Seat | Nikhil Thakur",
     description:
       "You paid for a supporter spot. Add your display name, link, and logo.",
   },
@@ -74,7 +74,7 @@ export default function SponsorClaimPage() {
                 "@type": "WebPage",
                 "@id": `${PAGE_URL}#webpage`,
                 url: PAGE_URL,
-                name: "Claim Your Seat | Aditya Ojha",
+                name: "Claim Your Seat | Nikhil Thakur",
                 isPartOf: { "@id": `${siteConfig.meta.url}/#website` },
                 breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
               },

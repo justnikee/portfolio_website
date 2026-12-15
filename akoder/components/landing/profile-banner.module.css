@@ -6,13 +6,6 @@
   isolation: isolate;
 }
 
-.waveCanvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
 .profile {
   position: relative;
   z-index: 10;

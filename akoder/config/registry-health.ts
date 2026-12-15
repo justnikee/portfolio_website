@@ -2,9 +2,8 @@
  * Registry Health data layer and presentation metadata.
  *
  * The shadcn directory publishes a `health` object for every listed registry
- * at `ui.shadcn.com/r/registries.json`. `@akoder` is listed there, so the
- * status pill at the bottom of `/components` reads this registry's own entry
- * back instead of asserting a badge nobody can verify.
+ * at `ui.shadcn.com/r/registries.json`. The catalog omits health data
+ * while the registry is distributed only by direct URLs.
  *
  * Lives in `config/` because the client pill group needs the labels, not just
  * the fetcher: `lib/registry/registry-health.ts` is `server-only` and cannot be

@@ -9,15 +9,16 @@ import {
   type ReactNode,
 } from "react";
 import dynamic from "next/dynamic";
-import { DiscordStatus } from "@/components/landing/discord-status";
+import { contactEmail } from "@/config/socials";
+import { useCopy } from "@/lib/use-copy";
 import { TrazoColophon } from "@/components/landing/trazo-colophon";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import { footerClientConfig as footerConfig } from "@/config/site-client";
 import styles from "./footer-scene.module.css";
 
-const FooterEarth = dynamic(
+const FooterRooftop = dynamic(
   () =>
-    import("@/components/landing/footer-earth").then((mod) => mod.FooterEarth),
+    import("@/components/landing/footer-rooftop").then((mod) => mod.FooterRooftop),
   { ssr: false },
 );
 
@@ -35,21 +36,21 @@ const QUOTE_WORDS = (() => {
 })();
 
 export function FooterScene({ children }: { children: ReactNode }) {
+  const { copy, status } = useCopy();
   const stackRef = useRef<HTMLDivElement>(null);
-  const earthStageRef = useRef<HTMLDivElement>(null);
-  const earthParallaxRef = useRef<HTMLDivElement>(null);
+  const rooftopStageRef = useRef<HTMLDivElement>(null);
   const [stackVisible, setStackVisible] = useState(false);
-  const [earthVisible, setEarthVisible] = useState(false);
-  const [earthMounted, setEarthMounted] = useState(false);
+  const [rooftopVisible, setRooftopVisible] = useState(false);
+  const [rooftopMounted, setRooftopMounted] = useState(false);
 
   useEffect(() => {
     const stackNode = stackRef.current;
-    const earthNode = earthStageRef.current;
+    const rooftopNode = rooftopStageRef.current;
     if (typeof IntersectionObserver === "undefined") {
       const id = window.requestAnimationFrame(() => {
         setStackVisible(true);
-        setEarthVisible(true);
-        setEarthMounted(true);
+        setRooftopVisible(true);
+        setRooftopMounted(true);
       });
       return () => window.cancelAnimationFrame(id);
     }
@@ -70,29 +71,29 @@ export function FooterScene({ children }: { children: ReactNode }) {
       observers.push(stackObserver);
     }
 
-    if (earthNode) {
+    if (rooftopNode) {
       const mountObserver = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) {
-            setEarthMounted(true);
+            setRooftopMounted(true);
             mountObserver.disconnect();
           }
         },
         { rootMargin: "400px 0px" },
       );
-      mountObserver.observe(earthNode);
+      mountObserver.observe(rooftopNode);
       observers.push(mountObserver);
 
       const revealObserver = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) {
-            setEarthVisible(true);
+            setRooftopVisible(true);
             revealObserver.disconnect();
           }
         },
         { rootMargin: "0px 0px -80px 0px", threshold: 0.1 },
       );
-      revealObserver.observe(earthNode);
+      revealObserver.observe(rooftopNode);
       observers.push(revealObserver);
     }
 
@@ -100,14 +101,6 @@ export function FooterScene({ children }: { children: ReactNode }) {
       for (const observer of observers) observer.disconnect();
     };
   }, []);
-
-  const resetEarth = () => {
-    const node = earthParallaxRef.current;
-    if (!node) return;
-    node.style.setProperty("--earth-x", "0px");
-    node.style.setProperty("--earth-y", "0px");
-    node.style.setProperty("--earth-r", "0deg");
-  };
 
   return (
     <footer
@@ -153,7 +146,20 @@ export function FooterScene({ children }: { children: ReactNode }) {
           className={`${styles.item} mt-7 w-full max-w-[19rem]`}
           style={{ "--item-delay": "160ms" } as CSSProperties}
         >
-          <DiscordStatus />
+          <div className="flex items-center gap-2.5">
+            <SiteSticker name="crt-monitor" size={28} />
+            <a className="flex-1 text-xs font-medium hover:underline" href={`mailto:${contactEmail}`}>
+              {contactEmail}
+            </a>
+            <button
+              type="button"
+              className="micro-transition h-6 rounded-md px-1.5 font-mono text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground"
+              onClick={() => copy(contactEmail)}
+              aria-live="polite"
+            >
+              {status === "copied" ? "Copied" : status === "error" ? "Try again" : "Copy email"}
+            </button>
+          </div>
         </div>
 
         <div
@@ -166,7 +172,6 @@ export function FooterScene({ children }: { children: ReactNode }) {
             <SiteSticker
               name="coffee"
               size="1.6em"
-              loading="lazy"
               className="ml-1.5 align-middle"
               aria-hidden="true"
             />
@@ -183,35 +188,13 @@ export function FooterScene({ children }: { children: ReactNode }) {
       </div>
 
       <div
-        ref={earthStageRef}
-        aria-hidden="true"
+        ref={rooftopStageRef}
         data-reveal=""
-        data-visible={earthVisible ? "true" : undefined}
-        onPointerMove={(event) => {
-          if (event.pointerType === "touch") return;
-          const node = earthParallaxRef.current;
-          if (!node) return;
-          const bounds = event.currentTarget.getBoundingClientRect();
-          const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
-          const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
-          node.style.setProperty("--earth-x", `${(horizontal * 16).toFixed(2)}px`);
-          node.style.setProperty("--earth-y", `${(vertical * 8).toFixed(2)}px`);
-          node.style.setProperty("--earth-r", `${(horizontal * 1.2).toFixed(2)}deg`);
-        }}
-        onPointerLeave={resetEarth}
-        onPointerCancel={resetEarth}
-        className={`${styles.earthStage} relative mt-2 h-48 select-none overflow-hidden sm:h-52`}
+        data-visible={rooftopVisible ? "true" : undefined}
+        className={`${styles.rooftopStage} relative mt-2 h-48 select-none overflow-hidden sm:h-52`}
       >
-        <div className="relative left-1/2 h-full w-[calc(100%+24px)] min-w-180 -translate-x-1/2">
-          <div
-            ref={earthParallaxRef}
-            className={`${styles.earthParallax} h-full origin-bottom`}
-          >
-            {earthMounted ? <FooterEarth /> : null}
-          </div>
-        </div>
-
-        <div className="absolute inset-x-4 top-1/2 z-10 flex -translate-y-1/2 justify-center">
+        {rooftopMounted ? <FooterRooftop /> : null}
+        <div className="pointer-events-none absolute inset-x-4 top-6 z-10 flex -translate-y-1/2 justify-center sm:top-1/2 [&>*]:pointer-events-auto">
           {children}
         </div>
       </div>

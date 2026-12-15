@@ -16,14 +16,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    title: "Sponsor | Aditya Ojha",
+    title: "Sponsor | Nikhil Thakur",
     description: PAGE_DESCRIPTION,
     url: PAGE_URL,
     siteName: siteConfig.meta.shortTitle,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sponsor | Aditya Ojha",
+    title: "Sponsor | Nikhil Thakur",
     description: PAGE_DESCRIPTION,
   },
 };
@@ -60,7 +60,7 @@ function buildJsonLd() {
         "@type": "WebPage",
         "@id": `${PAGE_URL}#webpage`,
         url: PAGE_URL,
-        name: "Sponsor | Aditya Ojha",
+        name: "Sponsor | Nikhil Thakur",
         description: PAGE_DESCRIPTION,
         isPartOf: { "@id": `${siteConfig.meta.url}/#website` },
         about: { "@id": `${siteConfig.meta.url}/#person` },

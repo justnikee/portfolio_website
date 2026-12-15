@@ -1,44 +1,13 @@
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
-import type { SkillIcon, SkillItem } from "@/config/types";
+import type { SkillItem } from "@/config/types";
 import { cn } from "@/lib/utils";
-import AiSdk from "@/public/stacks/ai-sdk";
-import AuthIcon from "@/public/stacks/auth";
-import CursorIcon from "@/public/stacks/cursor";
-import NextjsIcon from "@/public/stacks/nextjs";
-import PrismaIcon from "@/public/stacks/prisma";
-import ReactIcon from "@/public/stacks/react";
-import ShadcnIcon from "@/public/stacks/shadcn";
-import TailwindIcon from "@/public/stacks/tailwind";
-import TrpcIcon from "@/public/stacks/trcp";
-import TSIcon from "@/public/stacks/ts";
-import JSIcon from "@/public/stacks/js";
-import type { ComponentType } from "react";
-import { BsClaude } from "react-icons/bs";
-import { SiReactquery } from "react-icons/si";
-
-const skillIconMap: Record<SkillIcon, ComponentType<{ size: string }>> = {
-  nextjs: NextjsIcon,
-  react: ReactIcon,
-  typescript: TSIcon,
-  javascript: JSIcon,
-  tailwind: TailwindIcon,
-  shadcn: ShadcnIcon,
-  "better-auth": AuthIcon,
-  "ai-sdk": AiSdk,
-  claude: BsClaude,
-  tanstack: SiReactquery,
-  prisma: PrismaIcon,
-  trpc: TrpcIcon,
-  cursor: CursorIcon,
-};
+import { PixelIcon } from "@/components/shared/pixel-icon";
 
 const enabledSkills = skillsConfig
   .filter((skill) => skill.enabled !== false)
   .sort((a, b) => a.order - b.order);
 
 function SkillChip({ skill }: { skill: SkillItem }) {
-  const Icon = skillIconMap[skill.icon];
-
   // Deliberately no hover:/focus-visible: styles here. These chips are labels,
   // not controls: there is nothing to click and nothing to focus (a div with
   // no tabIndex can never receive focus, so a focus ring is unreachable CSS).
@@ -50,7 +19,7 @@ function SkillChip({ skill }: { skill: SkillItem }) {
 
   return (
     <div className={chipClasses} aria-label={skill.name}>
-      <Icon size="18" />
+      <PixelIcon symbol={`brand-${skill.icon}`} size={18} />
       <span className="font-medium">{skill.name}</span>
     </div>
   );

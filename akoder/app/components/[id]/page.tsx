@@ -187,7 +187,9 @@ export default async function ComponentDetailPage({
         runtimePlatform: "React",
         license: "https://opensource.org/licenses/MIT",
         author: {
-          "@id": `${siteConfig.meta.url}/#person`,
+          "@type": "Person",
+          name: "Aditya Ojha",
+          url: "https://akoder.xyz",
         },
         isPartOf: {
           "@type": "CollectionPage",

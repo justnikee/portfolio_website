@@ -1,10 +1,12 @@
 "use client";
 
-import { profileBannerConfig } from "@/config/profile-banner";
-import { HeroFluidDither } from "./hero-fluid-dither";
+import { useTheme } from "next-themes";
+import { PixelSkyline } from "@/components/pixel-skyline";
+import { profileBannerConfig, profileBannerLayout } from "@/config/profile-banner";
 import styles from "./profile-banner.module.css";
 
 export function ProfileBanner() {
+  const { resolvedTheme } = useTheme();
   return (
     <div className="relative">
       <div
@@ -12,7 +14,12 @@ export function ProfileBanner() {
         role="img"
         aria-label={profileBannerConfig.label}
       >
-        <HeroFluidDither className={styles.waveCanvas} />
+        <PixelSkyline
+          height="100%"
+          orientation="inverted"
+          theme={resolvedTheme === "dark" ? "dark" : "light"}
+          layout={profileBannerLayout}
+        />
       </div>
     </div>
   );

@@ -34,5 +34,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     }));
 
-  return [...baseEntries, ...componentEntries, ...projectEntries];
+  return [
+    ...baseEntries,
+    ...(siteConfig.sectionFlags.components ? componentEntries : []),
+    ...projectEntries,
+  ];
 }

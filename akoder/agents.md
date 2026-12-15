@@ -49,7 +49,7 @@ visitor stats directly.
 | Styling | Tailwind 4 via `@tailwindcss/postcss`, plus `@tailwindcss/typography` and `tw-animate-css` |
 | Primitives | Radix UI and Base UI, vendored into `components/ui/`; Vaul for the mobile suggestion drawer |
 | Motion | Motion 12 |
-| Icons | Scribbles (`scribbles-icons` 1.0.1), fill weight (Search uses bold), for site controls via `components/shared/site-icons.tsx`; `lucide-react` remains in shared UI, published registry components, and demos. Custom sticker icons, illustrations, brand icons from `react-icons`, and local brand assets stay unchanged; do not use a global Scribbles provider |
+| Icons | The Sector 17 pixel sprite in `public/icons/sector.svg` is built from `scripts/sector-art.mjs` with `npm run sector:icons`. Use `PixelIcon` for site artwork and `site-icons.tsx` for controls. Published components and demos retain their own icons. |
 | Fonts | DM Sans (body), Geist Mono, and Instrument Serif; OG TTFs in `lib/fonts/` |
 | Theming | `next-themes`, class-based dark mode |
 | Markdown | `react-markdown` (including `MarkdownAsync`) with `remark-gfm`, `rehype-pretty-code`, and Shiki |
@@ -107,7 +107,7 @@ component.
 | `config/experience.ts` | `experienceSectionConfig` + `experienceConfig` |
 | `config/testimonials.ts` | `testimonialsConfig` |
 | `config/components.ts` | `componentsSectionConfig` (home teaser), `componentRegistry` plus `findComponent()` and `getEnabledComponents()` |
-| `config/registry.ts` | Registry helpers, `getAddCommands()` (`@akoder/<id>` per package manager), `getItemUrl()` and `registryConfig.itemUrlPattern` for the direct-URL fallback |
+| `config/registry.ts` | Direct URL helpers for shadcn, including `getAddCommands()` per package manager and preview origin |
 | `config/world-cities.ts` | City coordinates used by the dotted world map |
 | `config/insights.ts` | Home Insights heading, 7-day range, and accessible chart copy |
 | `config/sponsors.ts` | `sponsorsSectionConfig` (supporter copy and CTAs) + `sponsorsConfig`, one entry per supporter |
@@ -145,7 +145,7 @@ All types live in `config/types.ts`.
   `githubUrl`, `year`, `status` (`building`, `new`, `shipped`), `category`,
   `tags`, `order`, `enabled`. `status` and `tags` feed metadata and
   `llms.txt` only and are never rendered as pills.
-- **`ExperienceItem`**, `id`, `role`, `company`, `period`, `summary`,
+- **`ExperienceItem`**, `id`, `role`, `company`, `period`, `icon`, `projects`, `summary`,
   `highlights`, `order`, `enabled`.
 - **`Bookmark` / `Certification`**, `id`, `url`, `title`, `domain`, `date`
   (certifications only), `icon` component.
@@ -169,11 +169,11 @@ The home page is a loop, not a hand-written layout.
 - `github` is special: it is server-fetched, wrapped in React Suspense with
   `components/skeletons/github-skeleton.tsx`, and only rendered when
   `GITHUB_TOKEN` is present.
-- The current order is projects, socials, components, skills, about, sponsors,
-  insights, github, testimonials, bookshelf, bookmarks, certifications. Work follows the hero so
-  visitors reach projects before the six social rows. Experience, services,
-  workflow and contact exist but are flagged off. The `sponsors`
-  section has a heading band, short intro copy, wrapping 56px logo tiles with
+- The visible order is projects, socials, experience, skills, about and GitHub.
+  The gallery is hidden through `showComponentGallery` in `config/site-client.ts`.
+  Keep the inherited registry separate from original releases. See
+  `../docs/sector-17-components-plan.md` for the release plan.
+  The `sponsors` section has a heading band, short intro copy, wrapping 56px logo tiles with
   one invitation, and a thank-you note with the shared signature. Logo tiles and
   the invitation use inset rings, not borders. It is not an orbit or a grid of
   empty seats. On the home page it sits directly after About.
@@ -200,13 +200,13 @@ The home page is a loop, not a hand-written layout.
   `see all n components` link to `/components`. Keep it that way, the full
   catalog lives on the route, not on the home page.
   Its artwork is shared with the catalog, component detail pages, and command
-  palette. `ComponentDoc.icon` names a Trazo-style SVG in
-  `public/images/portfolio-stickers/`, rendered by `PortfolioSticker`. Check
+  palette. `ComponentDoc.icon` names an art symbol in
+  `public/icons/sector.svg`, rendered by `PortfolioSticker`. Check
   new illustrations at 36px and 16px on both themes. Keep the New label beside
   the title so it leaves the illustration visible.
 - `projects` (Work) keeps the year folders and paper hover card. Rows show the
-  name plus `tagline`, a Scribbles arrow, and no status pills, and open the
-  live site. `HomeProjectExplorer` supplies open and closed Trazo folders to
+  name plus `tagline`, a pixel arrow, and no status pills, and open the
+  live site. `HomeProjectExplorer` supplies open and closed pixel folders to
   the shared explorer's year toggle. `/project/[id]` is one narrow, vertically
   centered column that fits the viewport without scrolling. `data-project-page` drops the frame
   borders and gutters, like the 404. It shows a handwritten (Caveat) "Work"
@@ -266,11 +266,10 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   render immediately without scroll entrances. About, Skills, and
   ComponentHighlights stay Server Components. About's greeting is a small client
   component that uses the visitor's local time, with a stable server fallback.
-  Two textured SVG mascots peek over that greeting band from
-  `components/landing/about-mascots.tsx`. The left one defaults to the Claude
-  detective, built with the same vector shape, offset shade, and grain pipeline
-  as the others; clicking either ducks and swaps it between cube, star, cloud,
-  blob, flower, and Claude variants. Eye tracking is limited to fine pointers,
+  Two pixel mascots peek over the greeting band in
+  `components/landing/about-mascots.tsx`. The rooftop cat and robot appear
+  first. Clicking either cycles the six characters without repeating its
+  neighbour. Eye tracking is limited to fine pointers,
   and reduced motion swaps instantly without peeking motion. The About section
   has 56px top padding to clear them.
   Keep interaction motion such as
@@ -284,7 +283,7 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   it fills the frame. When it first scrolls into view, its dots pop in as a
   left-to-right wave (scale and opacity only); reduced motion, no JavaScript,
   and a calendar already in view on load show it immediately. Stickers from the
-  curated `githubRepoStickers` list in `config/github.ts` (`trazo-stickers`)
+  curated `githubRepoStickers` list in `config/github.ts`
   mark dates when the profile owner created a public, non-fork repository.
   Their tooltip shows only the repository name and star count.
   Entrances on other surfaces use the shared reveal helpers in
@@ -301,24 +300,13 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   44px target intact. The candle flame, wax drip, Vader swap, and
   corner spider web are removed. The hero text and footer
   quote words are deliberate exceptions and keep their blur-to-sharp resolve.
-  The hero banner renders a full-bleed pure ordered-dither canvas
-  (`components/landing/hero-fluid-dither.tsx`) flush at the top of `<main>`,
-  sized at 136px tall on mobile and 164px from the small breakpoint, using the
-  five `--hero-wave-stop-*` palette tokens in `app/globals.css` (slate ink,
-  signature Earth blues, and a warm terracotta spike accent) with solid 4 by 4
-  Bayer pixels and no background glow wash. On mount it materializes with a
-  top-down 0.65s Bayer cascade, then drifts slowly with rough spikes, uneven
-  downs, open negative-space pockets, and a soft organic clearing around the
-  top-left header logo; it pauses offscreen and in hidden tabs, holds a static
-  frame for reduced motion, and supports a subtle fine-pointer disturbance on
-  hover.
-  The portrait overlaps the wave at its lower-left edge at 61px on mobile and
-  109px from the small breakpoint, with the intro text aligned below it.
-  The profile uses the transparent spiky-haired mascot sticker at
-  `public/images/profile-mascot-sticker.webp`, configured by `personal.avatar`.
-  Its static grayscale, contrast, brightness, and drop-shadow filters live in
-  `profile-banner.module.css`; dark mode softens the paper without inverting
-  the black hair or white face. Keep the cutout free of a background tile.
+  The hero banner renders a full-bleed pixel skyline of an imagined Sector 17
+  (`components/pixel-skyline/pixel-scene.tsx` and `skyline.ts`) flush at the
+  top of `<main>`. The stage is 136px tall on mobile and 164px from the small
+  breakpoint. Keep the navigation area clear in both themes. It uses a 2px
+  grid, 4 by 4 Bayer dithering and a 0.65s entrance. Windows brighten near the
+  pointer. Motion pauses offscreen and in hidden tabs. Reduced motion shows
+  a single frame with the train on the viaduct.
   The hero name uses the supplied `VerseText` component for its comic print
   and idle glitch, with the foreground and `--verse-text-blend` theme tokens.
   Keep its built-in reduced-motion and offscreen pauses. The wave badge,
@@ -328,21 +316,21 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   easing token. Reduced motion and no JavaScript show everything immediately,
   sharp and fully visible. The footer
   also has a slower one-time staggered entrance for its text and live status.
-  The Earth reveals independently once it clears the bottom fade, with a
-  80px viewport inset. It follows pointer movement with subtle spring-driven
-  parallax, resets on leave, and stays still for touch and reduced motion.
+  The rooftop reveals independently once it clears the bottom fade, with an
+  80px viewport inset. Its subtle parallax resets on pointer exit and stays
+  still for touch and reduced motion.
   Animated elements use `data-reveal` for the reduced-motion override, with a
   no-JavaScript fallback.
 - The shared header uses separate rounded label and icon pieces, with one link
   and one focus target per pair. Desktop uses the logo for Home and shows
-  Components, Testimonials, and Sponsor as direct links, each paired with a Trazo-style sticker (`public/images/portfolio-stickers/nav-*.svg`, shared with the mobile menu through `getNavigationIcon`). The separate GitHub
+  Experience, About and Contact as direct links, each paired with a pixel sticker shared with the mobile menu through `getNavigationIcon`. The separate GitHub
   control shows the GitHub logo and repository star count, alongside search
-  and theme. The logo flips to the Trazo starfish on fine-pointer hover or
+  and theme. The GitHub icon flips to a pixel starfish on fine-pointer hover or
   keyboard focus when reduced motion is off. Mobile keeps the compact
   header, including the search button, and a matching bottom Menu trigger. Navigation copy and destinations
   live in `config/navigation.ts`; the mobile menu uses the shared Popover primitive.
-  The menu is one opaque rounded panel with paper-cut icons on the left and
-  a subtle active row. Home uses the shared paper-cut illustration in the menu,
+  The menu is one opaque rounded panel with pixel icons on the left and
+  a subtle active row. Home uses the shared pixel illustration in the menu,
   while the header retains the compact animated logo. Header label and icon
   faces are 28.8px tall. Header controls and menu rows retain 44px click targets.
   Hover icon motion is limited to fine pointers without reduced motion.
@@ -417,29 +405,15 @@ animation, and the dashed top rule. Do not hand-roll a second variant.
   in `globals.css`, including without JavaScript. The pine and grass stay
   still after entering, and all artwork adapts to dark mode. Reduced motion
   and no JavaScript show the final scene and text immediately.
-- The shared footer on `/`, `/components`, and `/testimonials` stays within the centered page frame, with a
-  code-rendered, blue dithered Earth rising from the bottom. Keep its quote and
-  credit in `footerConfig` in `config/site.ts`. The Earth turns slowly while
-  visible and stays still for reduced motion. The quote, live Discord status,
-  credit, and `TrazoColophon` pill button (`trazoColophonConfig` in `config/site.ts`,
-  with fanned `trazo-stickers` inside a secondary rounded-full `Button`) sit above
-  it, clear of the fixed bottom controls. The visitor count
-  floats centered over the Earth as a liquid-glass pill (`.liquid-glass`, with
-  the displacement map rendered by `footer-scene.tsx`).
-  Its historical snapshot lives in `config/visitor-count.ts`: Vercel through
-  October 26, 2026, plus Talvess from October 27 through the recorded snapshot.
-  Add only the increase above the saved Talvess lifetime count. Keep the saved
-  combined total visible when the key is missing or the API fails, and reject
-  invalid counts or counts below the saved Talvess snapshot. Update both
-  snapshot totals together after reconciliation, never sum overlapping history.
-  The footer is a sibling of each page's main, with no
-  opening border or nested frame. The Earth stage is 192px tall on mobile and
-  208px from the small breakpoint, with a 720px minimum artwork width. The
-  land coordinates come from Natural Earth's public-domain 1:110m land dataset.
-  A small blue satellite follows a 32-second tilted orbit above the Earth and
-  disappears behind its far side. Its transform and opacity animation shares
-  the Earth's visibility pause and holds a visible pose for reduced motion.
-  Keep it off other inner routes and preserve the intentional heading styles.
+- The shared footer stays within the page frame as a sibling of main.
+  The quote, email, credit and Trazo link sit above a Sector 17 rooftop.
+  The rooftop and header share the 2px canvas grid, dither and palette in
+  `components/pixel-skyline/pixel-scene.tsx` and `pixels.ts`. The rooftop
+  illustration in `sector-rooftop.ts` is 192px tall on mobile and 208px from
+  the small breakpoint. Compose it to the viewport width. Keep the count
+  pill centred above the scene on mobile and between the moon and listener
+  on desktop. The project count links to Work when traffic data is unavailable.
+  Only animate while visible. Respect reduced motion and both themes.
 
 ## 10. Borders
 
@@ -553,40 +527,20 @@ Two surfaces render Markdown and they must stay in sync.
 
 ## 14. Registry pipeline
 
-The site publishes its own shadcn registry. It is JSON served over HTTP, and
-the `@akoder` namespace is listed in the official shadcn directory
-(`ui.shadcn.com/r/registries.json`), so the CLI resolves it with no consumer
-setup.
+The active catalog is `registry.json`. It contains only Pixel skyline. The
+inherited catalog and generated JSON are preserved in `registry/inherited/`,
+outside the public tree. Keep the original attribution and MIT notices intact.
 
-1. `registry.json` at the root is the catalog, name `akoder`, homepage
-   akoder.xyz, and an `items` array. Each item declares `name`, `type`,
-   `title`, `description`, `dependencies` (npm packages),
-   `registryDependencies` (shadcn items such as `tooltip`), `files`, and a
-   `docs` string.
-2. `scripts/build-registry.mjs` reads the catalog, inlines each file's source,
-   and writes `public/r/registry.json` plus one `public/r/<name>.json` per
-   item. It runs on `prebuild`, so Vercel always ships fresh JSON.
-3. The install form shown to users is always the namespace form,
-   `npx shadcn add @akoder/<name>`. `getAddCommands()` returns it per package
-   manager, and the `docs` string of every item in `registry.json` carries it
-   too. `getItemUrl()` returns the direct `https://akoder.xyz/r/<name>.json`
-   form, which still works and is the fallback if the directory index ever
-   fails, but it is deliberately not surfaced in any install block.
-
-Rules:
-
-- Never reintroduce a `components.json` setup step into UI copy. Because the
-  namespace is indexed, there is nothing for a consumer to configure, and the
-  old `getRegistrySetupSnippet()` helper was removed for that reason.
-- Any edit to a file listed in `registry.json` must be followed by
-  `npm run registry:build`, or the published JSON goes stale.
-- The directory entry is also an input, not just an output. shadcn monitors it
-  and publishes a `health` object per registry at
-  `ui.shadcn.com/r/registries.json`. `lib/registry/registry-health.ts` (server-only)
-  fetches that index hourly and `config/registry-health.ts` holds the shared
-  types, labels, and points per breakdown component, so the pill strip under
-  the catalog on `/components` is the published record rather than a claim. If
-  the fetch or the parse fails, the strip renders nothing, by design.
+- Use `getAddCommands(id, origin)` with the current preview origin for an
+  install command. The directory namespace is unset. Skip registry health
+  checks until an entry has been registered.
+- After editing any source listed in the manifest, run `npm run registry:build`
+  and `node scripts/build-registry.mjs --check`. The production prebuild runs
+  the same builder. It writes `public/r/registry.json`, one install JSON per
+  item, and a SHA-256 source snapshot in `public/r/source/`.
+- `/components/pixel-skyline` is a direct, unlisted preview. Keep the gallery,
+  inherited demos and discovery links hidden via `showComponentGallery`. The
+  playground renders the same module used by the portfolio header.
 - Published files must be self-contained. A consumer's project has no `config/`
   directory, no `@/config/*` imports, and no site-specific data. Inline data or
   accept it as props.
@@ -596,11 +550,6 @@ Rules:
   components still follow §9.
 - Keep UI copy inside published components in sentence case too. It is part of the
   design language consumers are installing. Avoid uppercase shouting there as well.
-- Current items: bookshelf, dotted-world-map, copy-command-block, github-map,
-  project-explorer, progressive-blur, infinite-slider, carousel, mode-toggler,
-  interactive-skill-cloud, contact-channels, section-rail, progress-bars,
-  command-palette, ask-ai, model-picker, glyph-card, snake, stack-rolodex,
-  prompt-bar, theme-switcher, todo-list.
 
 ## 15. Component showcase
 
@@ -637,9 +586,8 @@ Rules:
   `icon` key onto its icon component. Both the showcase and the home teaser use
   it, do not write a second switch.
   Component detail breadcrumbs show that shared icon beside the current title.
-- Catalog icons are bespoke paper-cut SVG illustrations, with muted ink outlines,
-  paper edges, offset print shadows, small halftone details, and restrained blue
-  and warm accents from the semantic color tokens.
+- Catalog icons use the same indigo, cyan and sunset palette as the rooftop.
+  Edit the `catalog` map in `scripts/sector-art.mjs` and rebuild the sprite.
   The catalog and home teaser show them at 33.3px without a bordered icon box.
   Hovering an individual component card lifts and tilts its icon through the
   named `component-card` group and shared `.micro-transition`. Keep this motion
@@ -651,13 +599,12 @@ Rules:
   The How I Work rows reuse the same `PaperCutIcon` base for their
   scope, communication, and handoff icons, keyed by the item`s `icon` field.
   Discord activity fallback icons in `components/landing/discord-activity-icons.tsx`
-  use Trazo-style stickers (`public/images/portfolio-stickers/activity-*.svg`)
+  use the `art-activity-*` pixel symbols
   via `PortfolioSticker` for music, watching, gaming, streaming, coding,
   competition, and other activities. Keep the 28px illustrations free of
   background tiles. Activity artwork and album covers still take priority when
   available.
-  The project explorer`s year folders draw with the same paper-cut recipe (offset
-  shadow, paper edge, blue wash, halftone dots) instead of per-year color fills.
+  The project explorer uses the same pair of pixel folders for each year.
 - Set `enabled: false` to hide an entry without deleting it.
 - To add a component: write the doc file, write the demo file, add the catalog
   entry, and, if it should be installable, add the file to `registry.json`.

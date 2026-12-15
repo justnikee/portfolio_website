@@ -3,13 +3,16 @@ import { describe, it } from "node:test";
 
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { getEnabledComponents } from "@/config/components";
+import { experienceConfig } from "@/config/experience";
+import { navigationItems } from "@/config/navigation";
+import { siteConfig } from "@/config/site";
 import { projectsConfig } from "@/config/projects";
-import { siteUrl } from "@/config/registry";
+import { registryConfig } from "@/config/registry";
+import { siteUrl } from "@/config/site-client";
 import { buildLlmsFullTxt, buildLlmsTxt, llmsRoutes } from "@/lib/llms";
 
 describe("SEO routes and llms.txt generators", () => {
-  it("sitemap() returns non-empty, unique, valid HTTPS URLs covering core routes, components, and projects", () => {
+  it("sitemap() returns non-empty, unique, valid HTTPS URLs covering visible routes and projects", () => {
     const entries = sitemap();
     assert.ok(entries.length > 0);
 
@@ -23,16 +26,9 @@ describe("SEO routes and llms.txt generators", () => {
     }
 
     assert.ok(urls.includes(siteUrl));
-    assert.ok(urls.includes(`${siteUrl}/components`));
-    assert.ok(urls.includes(`${siteUrl}/testimonials`));
-    assert.ok(urls.includes(`${siteUrl}/sponsor`));
-
-    for (const component of getEnabledComponents()) {
-      assert.ok(
-        urls.includes(`${siteUrl}/components/${component.id}`),
-        `sitemap missing enabled component ${component.id}`,
-      );
-    }
+    assert.ok(!urls.some((url) => url.startsWith(`${siteUrl}/components`)));
+    assert.ok(!urls.includes(`${siteUrl}/testimonials`));
+    assert.ok(!urls.includes(`${siteUrl}/sponsor`));
 
     for (const project of projectsConfig.filter((p) => p.enabled !== false)) {
       assert.ok(
@@ -62,24 +58,41 @@ describe("SEO routes and llms.txt generators", () => {
   it("buildLlmsTxt() and buildLlmsFullTxt() emit non-empty markdown with expected routes and no em dashes", async () => {
     const indexTxt = buildLlmsTxt();
     assert.ok(indexTxt.length > 500);
-    assert.match(indexTxt, /^# Aditya Ojha\n/);
+    assert.match(indexTxt, /^# Nikhil Thakur\n/);
     assert.ok(indexTxt.includes(llmsRoutes.full));
-    assert.ok(indexTxt.includes(`${siteUrl}/r/registry.json`));
+    assert.ok(!indexTxt.includes(registryConfig.indexUrl));
     assert.ok(indexTxt.includes(`${siteUrl}/sitemap.xml`));
     assert.equal(indexTxt.includes("\u2014"), false, "llms.txt must not contain em dashes");
 
     const fullTxt = await buildLlmsFullTxt();
     assert.ok(fullTxt.length > indexTxt.length);
-    assert.match(fullTxt, /^# Aditya Ojha\n/);
+    assert.match(fullTxt, /^# Nikhil Thakur\n/);
     assert.ok(fullTxt.includes("## Projects"));
-    assert.ok(fullTxt.includes("## Components"));
+    assert.ok(fullTxt.includes("## Experience"));
     assert.equal(fullTxt.includes("\u2014"), false, "llms-full.txt must not contain em dashes");
 
-    for (const component of getEnabledComponents()) {
-      assert.ok(
-        indexTxt.includes(`${siteUrl}/components/${component.id}`),
-        `llms.txt missing component ${component.id}`,
-      );
+    for (const txt of [indexTxt, fullTxt]) {
+      assert.ok(!txt.includes("## Components"));
+      assert.ok(!txt.includes(`${siteUrl}/components`));
+      assert.ok(!txt.includes("@akoder"));
+      assert.ok(!txt.includes("/r/pixel-skyline.json"));
+      for (const item of experienceConfig.filter((entry) => entry.enabled !== false)) {
+        assert.ok(txt.includes(item.company));
+      }
+    }
+  });
+
+  it("links to Experience and leaves the inherited gallery out of the navigation", () => {
+    assert.ok(siteConfig.sectionFlags.experience);
+    assert.ok(siteConfig.sectionOrder.includes("experience"));
+    assert.ok(navigationItems.some((item) => item.href === "/#experience"));
+    assert.equal(siteConfig.sectionFlags.components, false);
+    assert.ok(!navigationItems.some((item) => item.href.startsWith("/components")));
+    const enabledProjects = projectsConfig.filter((project) => project.enabled !== false);
+    for (const item of experienceConfig) {
+      for (const id of item.projects ?? []) {
+        assert.ok(enabledProjects.some((project) => project.id === id), id);
+      }
     }
   });
 });

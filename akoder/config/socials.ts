@@ -1,73 +1,45 @@
 import type { SocialLink } from "@/config/types";
 
-export const socialSectionConfig = {
-  title: "Socials",
-};
+export const socialSectionConfig = { title: "Socials" };
+export const contactEmail = "contact@doitnikhil.in";
+export const xUrl = "https://x.com/nxkeeyy";
 
 export const socialsConfig: SocialLink[] = [
   {
     id: "github",
     platform: "GitHub",
-    handle: "@AdityaKodez",
-    href: "https://github.com/AdityaKodez",
+    handle: "@justnikee",
+    href: "https://github.com/justnikee",
     icon: "github",
     action: "external",
     order: 1,
-    enabled: true,
   },
   {
     id: "x",
     platform: "X (Twitter)",
-    handle: "@AdiKodez",
-    href: "https://x.com/AdiKodez",
+    handle: "@nxkeeyy",
+    href: xUrl,
     icon: "x",
     action: "external",
-    tooltipDefault: "Message on X",
     order: 2,
-    enabled: true,
   },
   {
-    id: "peerlist",
-    platform: "Peerlist",
-    handle: "@faker",
-    href: "https://peerlist.io/faker",
-    icon: "peerlist",
+    id: "instagram",
+    platform: "Instagram",
+    handle: "@nikxxyyy_",
+    href: "https://www.instagram.com/nikxxyyy_",
+    icon: "instagram",
     action: "external",
     order: 3,
-    enabled: true,
-  },
-  {
-    id: "discord",
-    platform: "Discord",
-    handle: "@t1x_faker",
-    icon: "discord",
-    action: "copy",
-    copyValue: "t1x_faker",
-    shortcutKey: "C",
-    tooltipDefault: "Copy username",
-    order: 4,
-    enabled: true,
   },
   {
     id: "email",
     platform: "Email",
-    handle: "adityakodez@gmail.com",
-    href: "mailto:adityakodez@gmail.com",
+    handle: contactEmail,
+    href: `mailto:${contactEmail}`,
     icon: "gmail",
     action: "mailto",
     tooltipDefault: "Send email",
-    order: 5,
-    enabled: true,
-  },
-  {
-    id: "reddit",
-    platform: "Reddit",
-    handle: "u/Affectionate-Gur-318",
-    href: "https://www.reddit.com/user/Affectionate-Gur-318/",
-    icon: "reddit",
-    action: "external",
-    tooltipDefault: "Visit Reddit profile",
-    order: 6,
-    enabled: true,
+    order: 4,
   },
 ];

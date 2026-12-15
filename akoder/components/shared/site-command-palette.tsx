@@ -2,18 +2,13 @@
 
 import {
   Contrast,
-  BookmarkCheckIcon,
   FolderOpen,
-  HeartHandshake,
-  Home,
-  Layers,
   Link,
-  MessageSquareQuote,
   Monitor,
   Moon,
   Sun,
 } from "@/components/shared/site-icons";
-import { FaGithub } from "react-icons/fa6";
+import { PixelIcon } from "@/components/shared/pixel-icon";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -27,10 +22,9 @@ import {
   type CommandPalettePage,
 } from "@/components/ui/command-palette";
 import { getEnabledComponents } from "@/config/components";
-import { bookshelfConfig } from "@/config/books";
 import projectFavicons from "@/config/project-favicons.generated.json";
 import { projectsConfig } from "@/config/projects";
-import { bannerClientConfig, siteUrl } from "@/config/site-client";
+import { bannerClientConfig, showComponentGallery, siteUrl } from "@/config/site-client";
 import type { Project } from "@/config/types";
 import { playCopySound } from "@/lib/copy-sound";
 import { cn } from "@/lib/utils";
@@ -85,7 +79,7 @@ export function SiteCommandPalette({
   const groups = useMemo<CommandPaletteGroup[]>(() => {
     const go = (href: string) => () => router.push(href);
 
-    const componentItems: CommandPaletteItem[] = getEnabledComponents().map(
+    const componentItems: CommandPaletteItem[] = (showComponentGallery ? getEnabledComponents() : []).map(
       (component) => {
         return {
           id: `component-${component.id}`,
@@ -117,41 +111,48 @@ export function SiteCommandPalette({
           {
             id: "go-home",
             label: "Home",
-            icon: <Home className="size-4" />,
+            icon: <PortfolioSticker name="nav-home" className="size-4" />,
             keywords: ["landing", "start", "top"],
             onSelect: go("/"),
           },
           {
+            id: "go-experience",
+            label: "Experience",
+            icon: <PortfolioSticker name="briefcase" className="size-4" />,
+            keywords: ["career", "Cybergineer", "frontend", "employment"],
+            onSelect: go("/#experience"),
+          },
+          ...(showComponentGallery ? [{
             id: "go-components",
             label: "All components",
-            icon: <Layers className="size-4" />,
+            icon: <PortfolioSticker name="nav-components" className="size-4" />,
             keywords: ["registry", "catalog", "showcase"],
             onSelect: go("/components"),
+          }] : []),
+          {
+            id: "go-about",
+            label: "About",
+            icon: <PortfolioSticker name="nav-testimonials" className="size-4" />,
+            keywords: ["Nikhil", "bio", "Chandigarh"],
+            onSelect: go("/#about"),
           },
           {
-            id: "go-testimonials",
-            label: "All testimonials",
-            icon: <MessageSquareQuote className="size-4" />,
-            keywords: ["community", "kind words", "feedback", "quotes"],
-            onSelect: go("/testimonials"),
+            id: "go-work",
+            label: "Work",
+            icon: <PortfolioSticker name="work-open" className="size-4" />,
+            keywords: ["projects", "portfolio"],
+            onSelect: go("/#projects"),
           },
           {
-            id: "go-bookshelf",
-            label: bookshelfConfig.title,
-            icon: <BookmarkCheckIcon className="size-4" />,
-            keywords: ["books", "reading", "library", "shelf"],
-            onSelect: go(bookshelfConfig.href),
-          },
-          {
-            id: "go-sponsor",
-            label: "Sponsor",
-            icon: <HeartHandshake className="size-4" />,
-            keywords: ["orbit", "seat", "support", "back the work", "donate"],
-            onSelect: go("/sponsor"),
+            id: "go-contact",
+            label: "Contact",
+            icon: <PortfolioSticker name="nav-sponsor" className="size-4" />,
+            keywords: ["socials", "email", "Instagram", "GitHub"],
+            onSelect: go("/#socials"),
           },
         ],
       },
-      { label: "Components", items: componentItems },
+      ...(componentItems.length ? [{ label: "Components", items: componentItems }] : []),
       { label: "Projects", items: projectItems },
       {
         label: "Actions",
@@ -159,7 +160,7 @@ export function SiteCommandPalette({
           {
             id: "open-github",
             label: "Open GitHub",
-            icon: <FaGithub className="size-4" />,
+            icon: <PixelIcon symbol="brand-github" className="size-4" />,
             badge: "external",
             keywords: ["repo", "source", "repository", "code", "stars"],
             onSelect: () =>

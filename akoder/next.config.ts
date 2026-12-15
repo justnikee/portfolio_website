@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { showComponentGallery } from "./config/site-client";
 
 // <!-- next-upgrade: security; path="." -->
 const isDev = process.env.NODE_ENV === "development";
@@ -37,7 +38,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   outputFileTracingIncludes: {
     "/**": ["./lib/fonts/**/*"],
-    "/opengraph-image": ["./public/images/og/home.png"],
+    "/opengraph-image": ["./public/images/og/clouds.png", "./public/favicon.svg"],
     "/**/opengraph-image": ["./public/images/og/clouds.png", "./public/favicon.svg"],
   },
   images: {
@@ -60,6 +61,18 @@ const nextConfig: NextConfig = {
       "scribbles-icons",
     ],
   },
+  // The source portfolio's endorsements and paid listings do not belong to this profile.
+  async redirects() {
+    return [
+      ...(showComponentGallery ? [] : [
+        // Allow the unlisted playground while the catalog and inherited demos stay hidden.
+        { source: "/components", destination: "/#projects", permanent: false },
+        { source: "/components/:path((?!pixel-skyline$).+)", destination: "/#projects", permanent: false },
+      ]),
+      { source: "/testimonials/:path*", destination: "/#about", permanent: false },
+      { source: "/sponsor/:path*", destination: "/#socials", permanent: false },
+    ];
+  },
   async headers() {
     const staticAssetCache = [
       {
@@ -72,6 +85,10 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      ...(showComponentGallery ? [] : [{
+        source: "/r/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      }]),
       {
         source: "/icons/:path*",
         headers: staticAssetCache,

@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { getAddCommands, registryConfig } from "@/config/registry";
+import { siteUrl, personalClientConfig } from "@/config/site-client";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -14,6 +17,8 @@ interface RegistryItem {
   name: string;
   type: string;
   files: RegistryFileRef[];
+  author: string;
+  meta: { revision: string; source: string };
 }
 
 interface RegistryIndex {
@@ -25,14 +30,14 @@ interface RegistryIndex {
 const ROOT = process.cwd();
 const PUBLIC_R_DIR = path.join(ROOT, "public", "r");
 
-describe("@akoder registry integrity", () => {
+describe("Sector 17 registry integrity", () => {
   const rawRootRegistry = readFileSync(path.join(ROOT, "registry.json"), "utf-8");
   const rootRegistry = JSON.parse(rawRootRegistry) as RegistryIndex;
 
   it("matches registry.json items to public/r/*.json 1:1", () => {
-    assert.equal(rootRegistry.name, "akoder");
-    assert.equal(rootRegistry.homepage, "https://akoder.xyz");
-    assert.ok(rootRegistry.items.length > 0, "registry.json must contain items");
+    assert.equal(rootRegistry.name, registryConfig.name);
+    assert.equal(rootRegistry.homepage, siteUrl);
+    assert.deepEqual(rootRegistry.items.map(item => item.name), ["pixel-skyline"]);
 
     const itemNames = rootRegistry.items.map((item) => item.name);
     assert.equal(new Set(itemNames).size, itemNames.length, "item names must be unique");
@@ -43,6 +48,21 @@ describe("@akoder registry integrity", () => {
     );
 
     assert.deepEqual(actualFiles, expectedFiles);
+  });
+
+  it("installs via the active host without a namespace or portfolio imports", () => {
+    const origin = "http://127.0.0.1:3417";
+    const commands = getAddCommands("pixel-skyline", origin);
+    assert.equal(commands.npm, `npx shadcn@latest add ${origin}/r/pixel-skyline.json`);
+    for (const command of Object.values(commands)) {
+      assert.ok(command.endsWith(` add ${origin}/r/pixel-skyline.json`));
+    }
+    assert.deepEqual(rootRegistry.items[0].files.map(file => file.target), [
+      "@components/pixel-skyline/index.tsx",
+      "@components/pixel-skyline/pixel-scene.tsx",
+      "@components/pixel-skyline/pixels.ts",
+      "@components/pixel-skyline/skyline.ts",
+    ]);
   });
 
   it("keeps public/r/registry.json index in sync with root registry.json", () => {
@@ -62,9 +82,17 @@ describe("@akoder registry integrity", () => {
       const published = JSON.parse(raw) as RegistryItem;
       assert.equal(published.name, item.name);
       assert.equal(published.type, item.type);
+      assert.equal(published.author, `${personalClientConfig.fullName} <${siteUrl}>`);
+      const source = published.files.map(file => `// ${file.path}\n${file.content}`).join("\n");
+      const revision = createHash("sha256").update(source).digest("hex");
+      assert.equal(published.meta.revision, revision);
+      assert.equal(published.meta.source, `/r/source/${item.name}-${revision}.txt`);
+      assert.equal(readFileSync(path.join(ROOT, "public", published.meta.source), "utf8"), source);
       assert.equal(published.files.length, item.files.length);
 
       for (const file of published.files) {
+        assert.equal(file.target, `@${file.path}`);
+        assert.doesNotMatch(file.content ?? "", /from ["'](?:@\/|next|\.\.\/)/);
         assert.equal(typeof file.content, "string");
         assert.ok((file.content ?? "").length > 0, `empty content for ${file.path}`);
         assert.equal((file.content ?? "").includes("\r\n"), false, `CRLF in embedded ${file.path}`);

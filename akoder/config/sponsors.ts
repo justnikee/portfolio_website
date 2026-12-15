@@ -111,8 +111,8 @@ export const orbitSeatProductId = process.env.DODO_ORBIT_SEAT_PRODUCT_ID ?? "";
 export const sponsorSupportLinks: SponsorSupportLink[] = [
   {
     id: "buy-me-a-coffee",
-    label: "Buy me a coffee",
-    href: "https://buymeacoffee.com/adikodez",
+    label: "Email me",
+    href: "mailto:contact@doitnikhil.in",
     icon: "coffee",
     order: 1,
     enabled: true,
@@ -120,25 +120,14 @@ export const sponsorSupportLinks: SponsorSupportLink[] = [
   {
     id: "talk-on-x",
     label: "Talk on X",
-    href: "https://x.com/messages/compose?recipient_id=1740734892550291456",
+    href: "https://x.com/nxkeeyy",
     icon: "x",
     order: 2,
     enabled: true,
   },
 ];
 
-export const sponsorsConfig: Sponsor[] = [
-  // Hand-edited sponsors. `logo` is an optional square image src; paid
-  // sponsors that have not claimed yet fall back to an Avvvatars shape.
-  {
-    id: "talvess",
-    name: "Talvess",
-    url: "https://talvess.app",
-    logo: "/sponsors/talvess.svg",
-    order: 0,
-    enabled: true,
-  },
-];
+export const sponsorsConfig: Sponsor[] = [];
 
 /** Every sponsor in authored order: hand-edited first, then webhook-paid. */
 export function getAllSponsors(): Sponsor[] {

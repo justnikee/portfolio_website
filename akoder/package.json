@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "node --import ./tests/register.mjs --test tests/*.test.ts",
     "prebuild": "node scripts/build-registry.mjs",
+    "sector:icons": "node scripts/build-sector-icons.mjs",
     "projects:icons": "node --experimental-strip-types scripts/sync-project-icons.mjs",
     "registry:build": "node scripts/build-registry.mjs"
   },

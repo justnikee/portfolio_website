@@ -4,8 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PaperFrame } from "@/components/shared/paper-frame";
 import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
 import { projectsSectionConfig } from "@/config/projects";
-import { socialsConfig } from "@/config/socials";
-import { sponsorSupportLinks } from "@/config/sponsors";
+import { contactEmail, xUrl } from "@/config/socials";
 import type { Project } from "@/config/types";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -35,18 +34,6 @@ const pillClass = "group h-9 gap-1.5 rounded-full px-4 text-[13px]";
 const quietLinkClass =
   "micro-transition rounded-sm text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
-const MVP_X_DM_URL =
-  sponsorSupportLinks.find(
-    (link) => link.id === "talk-on-x" && link.enabled !== false,
-  )?.href ??
-  socialsConfig.find((social) => social.id === "x" && social.enabled !== false)
-    ?.href ??
-  "https://x.com/AdiKodez";
-
-const MVP_EMAIL_URL =
-  socialsConfig.find(
-    (social) => social.id === "email" && social.enabled !== false,
-  )?.href ?? "mailto:adityakodez@gmail.com";
 export function ProjectContent({
   project,
   weeklyDownloads,
@@ -154,7 +141,7 @@ export function ProjectContent({
                   });
                 }}
               >
-                {projectsSectionConfig.liveButtonLabel}
+                {project.status === "building" ? "Preview" : projectsSectionConfig.liveButtonLabel}
                 <ArrowDoodle className="size-4" />
               </Link>
             </Button>
@@ -185,7 +172,7 @@ export function ProjectContent({
         >
           <span>{projectsSectionConfig.mvpInquiryPrompt}</span>
           <a
-            href={MVP_X_DM_URL}
+            href={xUrl}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
@@ -202,7 +189,7 @@ export function ProjectContent({
           </a>
           <span aria-hidden="true">·</span>
           <a
-            href={MVP_EMAIL_URL}
+            href={`mailto:${contactEmail}`}
             onClick={() => {
               trackEvent("mvp_inquiry_clicked", {
                 source: project.id,

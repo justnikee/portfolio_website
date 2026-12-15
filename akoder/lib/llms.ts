@@ -17,17 +17,11 @@ import {
   PACKAGE_MANAGERS,
   getAddCommands,
   registryConfig,
-  siteUrl,
 } from "@/config/registry";
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
 import { siteConfig } from "@/config/site";
 import { socialsConfig } from "@/config/socials";
-import {
-  getEnabledSponsors,
-  sponsorPageConfig,
-  sponsorTiers,
-} from "@/config/sponsors";
-import { getAllTestimonials } from "@/config/testimonials";
+import { siteUrl } from "@/config/site-client";
 
 /** House rule: no em dashes anywhere in generated copy. */
 function dedash(input: string): string {
@@ -59,7 +53,7 @@ function enabledProjects(): Project[] {
 }
 
 function enabledComponents(): ComponentDoc[] {
-  return getEnabledComponents();
+  return siteConfig.sectionFlags.components ? getEnabledComponents() : [];
 }
 
 function stackLines(): string[] {
@@ -101,35 +95,11 @@ function componentIndexLines(): string[] {
 
 function registryPreamble(): string[] {
   return [
-    `Every component below is published as a shadcn registry under the ${registryConfig.namespace} namespace. The namespace is in the official shadcn directory, so the CLI resolves it with no \`components.json\` setup.`,
+    "Install a component by its registry URL.",
     "",
     "```bash",
-    `npx shadcn@latest add ${registryConfig.namespace}/<name>`,
+    `npx shadcn@latest add ${registryConfig.itemUrlPattern}`,
     "```",
-  ];
-}
-
-function sponsorSummaryLines(): string[] {
-  const tier =
-    sponsorTiers.find((item) => item.enabled !== false) ?? sponsorTiers[0];
-  const sponsors = getEnabledSponsors();
-  const supporterNames = sponsors.map((s) => oneLine(s.name)).join(", ");
-  const pitch = tier
-    ? `$${tier.price} (${oneLine(tier.duration)}). ${oneLine(tier.description)}`
-    : oneLine(sponsorPageConfig.description);
-
-  return [
-    `- [Sponsor](${siteUrl}/sponsor): ${pitch}`,
-    ...(supporterNames
-      ? [`- Current supporters (${sponsors.length}): ${supporterNames}`]
-      : []),
-  ];
-}
-
-function testimonialSummaryLines(): string[] {
-  const testimonials = getAllTestimonials();
-  return [
-    `- [Testimonials](${siteUrl}/testimonials): ${testimonials.length} quotes from builders, designers, developers, and community members.`,
   ];
 }
 
@@ -145,13 +115,13 @@ export function buildLlmsTxt(): string {
     "",
     `> ${oneLine(meta.description)}`,
     "",
-    `Independent full-stack developer based in ${personal.location.label}. Builds SaaS products end to end: from the first rough idea to product flows, data models, deployment, and the moment real people use them.`,
+    `Frontend developer based in ${personal.location.label}.`,
     "",
     "## About",
     "",
     oneLine(about.body),
     "",
-    "## Services & MVP Engagement",
+    "## What I build",
     "",
     ...services.items.map((item) => `- ${oneLine(item)}`),
     ...contact.pricing.map(
@@ -163,20 +133,9 @@ export function buildLlmsTxt(): string {
     "",
     ...projectIndexLines(),
     "",
-    "## Components",
-    "",
-    ...registryPreamble(),
-    "",
-    ...componentIndexLines(),
-    "",
-    "## Sponsor",
-    "",
-    ...sponsorSummaryLines(),
-    "",
-    "## Testimonials",
-    "",
-    ...testimonialSummaryLines(),
-    "",
+    ...(siteConfig.sectionFlags.components
+      ? ["## Components", "", ...registryPreamble(), "", ...componentIndexLines(), ""]
+      : []),
     "## Stack",
     "",
     ...stackLines(),
@@ -197,8 +156,10 @@ export function buildLlmsTxt(): string {
     "",
     "## Optional",
     "",
-    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt): about, every project case study, and every component doc in one file`,
-    `- [Component registry index](${registryConfig.indexUrl}): machine-readable index consumed by \`shadcn search\` and \`shadcn view\``,
+    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt)`,
+    ...(siteConfig.sectionFlags.components
+      ? [`- [Component registry index](${registryConfig.indexUrl})`]
+      : []),
     `- [Sitemap](${siteUrl}/sitemap.xml)`,
     `- [Source code](${siteConfig.banner.openSourceUrl}): this site is open source`,
   ];
@@ -224,14 +185,14 @@ async function readComponentDoc(component: ComponentDoc): Promise<string | null>
  * so a model can answer from this file alone.
  */
 export async function buildLlmsFullTxt(): Promise<string> {
-  const { meta, personal, about, services, workflow, contact } = siteConfig;
+  const { meta, personal, about, services } = siteConfig;
 
   const sections: string[] = [
     `# ${personal.fullName}`,
     "",
     `> ${oneLine(meta.description)}`,
     "",
-    `Independent full-stack developer based in ${personal.location.label}. Builds SaaS products end to end: from the first rough idea to product flows, data models, deployment, and the moment real people use them.`,
+    `Frontend developer based in ${personal.location.label}.`,
     "",
     "## About",
     "",
@@ -281,7 +242,9 @@ export async function buildLlmsFullTxt(): Promise<string> {
     );
   }
 
-  sections.push("## Components", "", ...registryPreamble(), "");
+  if (siteConfig.sectionFlags.components) {
+    sections.push("## Components", "", ...registryPreamble(), "");
+  }
 
   for (const component of enabledComponents()) {
     const commands = getAddCommands(component.id);
@@ -308,51 +271,6 @@ export async function buildLlmsFullTxt(): Promise<string> {
   for (const item of services.items) {
     sections.push(`- ${dedash(item)}`);
   }
-
-  sections.push("", "## How a project runs", "");
-  for (const item of workflow.items) {
-    sections.push(`- ${oneLine(item.label)}: ${dedash(item.description)}`);
-  }
-
-  sections.push("", "## Engagement", "");
-  for (const tier of contact.pricing) {
-    sections.push(`- ${oneLine(tier.label)}: ${oneLine(tier.value)}. ${dedash(tier.note)}`);
-  }
-
-  const activeTier =
-    sponsorTiers.find((item) => item.enabled !== false) ?? sponsorTiers[0];
-  sections.push(
-    "",
-    "## Sponsor",
-    "",
-    `Page: ${siteUrl}/sponsor`,
-    "",
-    dedash(sponsorPageConfig.description),
-    "",
-    ...(activeTier
-      ? [
-          `- Tier: ${oneLine(activeTier.name)} ($${activeTier.price}, ${oneLine(activeTier.duration)})`,
-          ...activeTier.perks.map((perk) => `- ${oneLine(perk)}`),
-        ]
-      : []),
-    ...getEnabledSponsors().map((sponsor) =>
-      sponsor.url
-        ? `- Supporter: ${oneLine(sponsor.name)} (${sponsor.url})`
-        : `- Supporter: ${oneLine(sponsor.name)}`,
-    ),
-  );
-
-  sections.push(
-    "",
-    "## Testimonials",
-    "",
-    `Page: ${siteUrl}/testimonials`,
-    "",
-    ...getAllTestimonials().map(
-      (item) =>
-        `- "${oneLine(item.content)}" - ${oneLine(item.name)} (${oneLine(item.role)})`,
-    ),
-  );
 
   sections.push("", "## Contact", "", ...contactLines(), "");
 

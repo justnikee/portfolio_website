@@ -175,7 +175,12 @@ export type SkillIcon =
   | "trpc"
   | "tanstack"
   | "claude"
-  | "cursor";
+  | "cursor"
+  | "astro"
+  | "gsap"
+  | "supabase"
+  | "three"
+  | "blender";
 
 export interface SocialLink {
   id: string;
@@ -197,6 +202,7 @@ export type SocialIcon =
   | "peerlist"
   | "discord"
   | "gmail"
+  | "instagram"
   | "reddit";
 
 export interface Testimonial {
@@ -245,6 +251,8 @@ export interface ExperienceItem {
   role: string;
   company: string;
   period: string;
+  icon: "briefcase" | "battery" | "store";
+  projects?: string[];
   summary: string;
   highlights?: string[];
   order: number;
@@ -533,7 +541,7 @@ export interface SiteNavigationItem {
   id: string;
   label: string;
   href: string;
-  icon: "home" | "stack" | "testimonial" | "sparkles";
+  icon: "home" | "briefcase" | "stack" | "testimonial" | "sparkles";
   order: number;
 }
 

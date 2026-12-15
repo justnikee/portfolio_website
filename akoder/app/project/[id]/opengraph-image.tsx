@@ -3,7 +3,7 @@ import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/og/card";
 import { notFound } from "next/navigation";
 
 export const runtime = "nodejs";
-export const alt = "A project case study by Aditya Ojha";
+export const alt = "A project case study by Nikhil Thakur";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

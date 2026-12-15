@@ -2,7 +2,7 @@ import "server-only";
 import snapshot from "@/config/reference-snapshot.json";
 import { personalClientConfig } from "@/config/site-client";
 
-// Publicly displayed values from akoder.xyz on December 15, 2026 (UTC).
-// Never carry the reference site's metrics over to a different profile.
+// Public GitHub calendar and repository dates, captured through 2026-12-15 UTC.
+// A configured GitHub token enables live data instead.
 export const referenceSnapshot =
-  personalClientConfig.githubUsername === "AdityaKodez" ? snapshot : null;
+  personalClientConfig.githubUsername === snapshot.username ? snapshot : null;

@@ -3,10 +3,9 @@ import { InsightsChart } from "@/components/landing/insights-chart";
 import { InsightsSummary } from "@/components/landing/insights-summary";
 import { insightsConfig } from "@/config/insights";
 import { getInsights } from "@/lib/insights";
-import { referenceSnapshot } from "@/lib/reference-snapshot";
 
 async function InsightsContent() {
-  const report = process.env.TALVESS_STATS_KEY ? await getInsights() : referenceSnapshot;
+  const report = await getInsights();
 
   if (!report) {
     return (
@@ -21,11 +20,7 @@ async function InsightsContent() {
 
   return (
     <>
-      <InsightsSummary
-        summary={report.summary}
-        previous={"previous" in report ? report.previous : null}
-        changePercent={"changePercent" in report ? report.changePercent : undefined}
-      />
+      <InsightsSummary summary={report.summary} previous={report.previous} />
       <InsightsChart points={report.points} />
     </>
   );

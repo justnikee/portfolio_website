@@ -18,7 +18,7 @@ import { useCopy } from "@/lib/use-copy";
 import { CopyStatusIcon } from "@/components/showcase/copy-status-icon";
 import { PM_ICONS } from "@/components/showcase/pm-icons";
 
-const STORAGE_KEY = "akoder:package-manager";
+const STORAGE_KEY = "sector-17:package-manager";
 const DEFAULT_MANAGER: PackageManager = "npm";
 
 /**
@@ -199,7 +199,6 @@ export function InstallCommand({
   const parsedId =
     componentId ??
     command.match(/\/r\/([a-zA-Z0-9_-]+)\.json/)?.[1] ??
-    command.split("@akoder/")[1]?.split(" ")[0] ??
     "unknown";
   const handleCopy = () => {
     void copy(command);

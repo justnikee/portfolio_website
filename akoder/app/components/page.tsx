@@ -2,7 +2,6 @@ import { ComponentsCatalog } from "@/components/showcase/components-catalog";
 import { ComponentsShell } from "@/components/showcase/components-shell";
 import { RegistryStatus } from "@/components/showcase/registry-status";
 import { RotatingInstallCommand } from "@/components/showcase/rotating-install-command";
-import { SponsorsSection } from "@/components/landing/sponsors";
 import { Footer } from "@/components/landing/footer";
 import { SideNote } from "@/components/shared/side-note";
 import { CodeXml, Heart, Sparkle, Terminal } from "@/components/shared/site-icons";
@@ -18,13 +17,13 @@ export const metadata: Metadata = {
     canonical: "/components",
   },
   openGraph: {
-    title: "components — aditya ojha",
+    title: "Components | Nikhil Thakur",
     description: openGraphConfig.routes.components.description,
     url: "/components",
   },
   twitter: {
     card: "summary_large_image",
-    title: "components — aditya ojha",
+    title: "Components | Nikhil Thakur",
     description: openGraphConfig.routes.components.description,
   },
 };
@@ -88,7 +87,6 @@ export default function ComponentsPage() {
           <RegistryStatus />
         </section>
 
-        <SponsorsSection />
       </ComponentsShell>
       <Footer />
     </>

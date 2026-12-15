@@ -6,7 +6,7 @@ import { AskAI } from "@/components/ui/ask-ai";
 export function Hero() {
   return (
     <AskAI
-      prompt="Hi! I'm on Aditya Ojha's portfolio (https://akoder.xyz). Based on this page, introduce him: what he builds, his stack, and what he is looking for."
+      prompt="Hi! I'm on Nikhil Thakur's portfolio (https://www.doitnikhil.in). Based on this page, introduce him: what he builds, his stack, and what he is looking for."
       title="ask an ai about me"
       description="a fresh perspective, from your favorite assistant."
       label="ask an ai"
@@ -23,7 +23,7 @@ export function FloatingAI() {
       side="top"
       align="end"
       tooltip="ask an ai"
-      prompt="Hi! I'm on Aditya Ojha's portfolio (https://akoder.xyz). Based on this page, introduce him: what he builds, his stack, and what he is looking for."
+      prompt="Hi! I'm on Nikhil Thakur's portfolio (https://www.doitnikhil.in). Based on this page, introduce him: what he builds, his stack, and what he is looking for."
     />
   );
 }

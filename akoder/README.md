@@ -28,23 +28,24 @@ npm run dev
 
 go to [http://localhost:3000](http://localhost:3000) and check it out.
 
-## the component registry
+## Pixel skyline playground
 
-every component under `/components` is published as a [shadcn](https://ui.shadcn.com) registry, so you can install it into your own project instead of copying files.
+Run `npm run dev:akoder` from the parent repository and open
+[Pixel skyline](http://127.0.0.1:3417/components/pixel-skyline). This direct
+preview stays out of the portfolio navigation and search. See the
+[component guide](components/pixel-skyline/README.md) for props and examples.
 
-```bash
-npx shadcn@latest add @akoder/dotted-world-map
-```
-
-the `@akoder` namespace is published in the official shadcn directory, so the cli resolves it with no setup. replace `dotted-world-map` with any item from `registry.json`.
-
-`registry.json` at the repo root is the source of truth. after editing a component or adding a new one, rebuild the served json files
+Run this command from another React project configured for shadcn while the
+preview is running.
 
 ```bash
-npm run registry:build
+npx shadcn@latest add http://127.0.0.1:3417/r/pixel-skyline.json
 ```
 
-this writes `public/r/registry.json` (the index) and one file per item. commit the output — it is served statically.
+The playground also generates a command for its current host. In `akoder/`,
+run `npm run registry:build` after editing any file in `registry.json`. Check
+the output with `node scripts/build-registry.mjs --check`. The inherited
+registry is archived under `registry/inherited/`.
 
 ## contact
 

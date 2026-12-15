@@ -1,18 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { PixelIcon } from "@/components/shared/pixel-icon";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/shared/site-icons";
 import { socialSectionConfig, socialsConfig } from "@/config/socials";
-import type { SocialIcon, SocialLink } from "@/config/types";
+import type { SocialLink } from "@/config/types";
 import { trackEvent } from "@/lib/analytics";
 import { playCopySound } from "@/lib/copy-sound";
-import Peerlist from "@/public/peerlist";
-import Gmail from "@/public/stacks/gmail";
-import X from "@/public/x-icon";
 import { Kbd } from "@/components/ui/kbd";
-import { FaReddit } from "react-icons/fa";
 import {
   Tooltip,
   TooltipContent,
@@ -23,35 +19,6 @@ import { CopyStatusIcon } from "@/components/showcase/copy-status-icon";
 const sortedSocials = socialsConfig
   .filter((item) => item.enabled !== false)
   .sort((a, b) => a.order - b.order);
-
-function SocialIconNode({
-  icon,
-  size = 18,
-}: {
-  icon: SocialIcon;
-  size?: number;
-}) {
-  switch (icon) {
-    case "github":
-      return (
-        <Image src="/github.svg" alt="GitHub" width={size} height={size} />
-      );
-    case "x":
-      return <X size={String(size)} color="currentColor" />;
-    case "peerlist":
-      return <Peerlist size={String(size)} />;
-    case "discord":
-      return (
-        <Image src="/discord.svg" alt="Discord" width={size} height={size} />
-      );
-    case "gmail":
-      return <Gmail size={String(size)} />;
-    case "reddit":
-      return <FaReddit size={size} className="fill-orange-500" />;
-    default:
-      return null;
-  }
-}
 
 const Social = () => {
   const [copied, setCopied] = useState<Record<string, boolean>>({});
@@ -127,7 +94,7 @@ const Social = () => {
 
               <div className="relative z-10 flex w-full items-center gap-3">
                 <div className="micro-transition relative flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-background text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5">
-                  <SocialIconNode icon={social.icon} size={18} />
+                  <PixelIcon symbol={`brand-${social.icon}`} size={18} />
                   <div className="pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-muted-foreground/5" />
                 </div>
 

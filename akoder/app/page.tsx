@@ -4,6 +4,7 @@ import { Bookmarks } from "@/components/landing/bookmarks";
 import { Bookshelf } from "@/components/landing/bookshelf";
 import { Certifications } from "@/components/landing/certifications";
 import { ComponentHighlights } from "@/components/landing/component-highlights";
+import { Experience } from "@/components/landing/experience";
 import { Footer } from "@/components/landing/footer";
 import { GitHubSection } from "@/components/landing/github-section";
 import { Hero } from "@/components/landing/hero";
@@ -51,7 +52,8 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
     year: project.year,
     description: project.description,
     category: project.category,
-    liveUrl: project.liveUrl,
+    href: project.status === "building" ? `/project/${project.id}` : project.liveUrl ?? project.githubUrl,
+    liveUrl: project.status === "building" ? undefined : project.liveUrl,
     githubUrl: project.githubUrl,
     image: project.image,
     imageAlt: project.imageAlt,
@@ -60,13 +62,14 @@ const explorerProjects: ProjectExplorerItem[] = projectsConfig.map(
   }),
 );
 
-// Disabled sections (experience, services, workflow, contact) are intentionally
+// Disabled sections (services, workflow, contact) are intentionally
 // omitted here so Turbopack does not include their client chunks in `/` while
 // their sectionFlags remain false. Re-add a factory here when enabling one.
 const staticSections: Partial<
   Record<Exclude<SectionId, "github">, () => ReactElement>
 > = {
   socials: () => <Social />,
+  experience: () => <Experience />,
   skills: () => <Skills />,
   about: () => <About />,
   testimonials: () => <Testimonials />,

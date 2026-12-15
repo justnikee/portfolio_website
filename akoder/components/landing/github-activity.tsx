@@ -158,7 +158,6 @@ const CalendarGrid = memo(function CalendarGrid({
                         <SiteSticker
                           name={stickerName}
                           size={12}
-                          loading="lazy"
                           className={styles.sticker}
                         />
                       </span>
@@ -613,7 +612,6 @@ export function GitHubActivity({
             <SiteSticker
               name={githubRepoStickers[0]}
               size={12}
-              loading="lazy"
               className="block shrink-0"
             />
             {copy.newRepository}

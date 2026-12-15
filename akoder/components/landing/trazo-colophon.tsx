@@ -36,7 +36,6 @@ export function TrazoColophon({ className }: { className?: string }) {
             <SiteSticker
               name="flower-yellow"
               size={18}
-              loading="lazy"
               className="size-[18px]"
             />
           </span>
@@ -49,7 +48,6 @@ export function TrazoColophon({ className }: { className?: string }) {
             <SiteSticker
               name="starfish"
               size={19}
-              loading="lazy"
               className="size-[19px]"
             />
           </span>
@@ -62,7 +60,6 @@ export function TrazoColophon({ className }: { className?: string }) {
             <SiteSticker
               name="red-crab"
               size={18}
-              loading="lazy"
               className="size-[18px]"
             />
           </span>

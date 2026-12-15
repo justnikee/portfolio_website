@@ -1,5 +1,4 @@
 import { visitorCountConfig } from "@/config/visitor-count";
-import { referenceSnapshot } from "@/lib/reference-snapshot";
 
 /* Reconciled history plus new Talvess visitors. The key is website-scoped
    and server-only. Talvess caches matching reports for 900 seconds, so the
@@ -8,9 +7,9 @@ import { referenceSnapshot } from "@/lib/reference-snapshot";
 const TALVESS_STATS_KEY = process.env.TALVESS_STATS_KEY;
 const TALVESS_ORIGIN = process.env.TALVESS_ORIGIN ?? "https://talvess.app";
 
-export async function getVisitorCount(): Promise<number> {
+export async function getVisitorCount(): Promise<number | null> {
   const { baseline, talvessBaseline } = visitorCountConfig;
-  if (!TALVESS_STATS_KEY) return referenceSnapshot?.visitorCount ?? baseline;
+  if (!TALVESS_STATS_KEY) return null;
 
   try {
     const controller = new AbortController();
@@ -31,7 +30,7 @@ export async function getVisitorCount(): Promise<number> {
 
     if (!response.ok) {
       console.error("Visitor count request failed:", response.status);
-      return baseline;
+      return null;
     }
 
     const data = (await response.json()) as {
@@ -46,7 +45,7 @@ export async function getVisitorCount(): Promise<number> {
       !Number.isSafeInteger(baseline + visitors - talvessBaseline)
     ) {
       console.error("Visitor count is invalid or predates the saved snapshot");
-      return baseline;
+      return null;
     }
 
     return baseline + (visitors - talvessBaseline);
@@ -55,6 +54,6 @@ export async function getVisitorCount(): Promise<number> {
       "Visitor count request failed:",
       error instanceof Error ? error.name : "Unknown error",
     );
-    return baseline;
+    return null;
   }
 }

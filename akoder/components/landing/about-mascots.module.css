@@ -30,165 +30,19 @@
   overflow: visible;
 }
 
-.art[data-tone="teal"] {
-  --mascot-base: var(--mascot-teal);
-  --mascot-shade: var(--mascot-teal-shade);
-}
-
-.art[data-tone="sun"] {
-  --mascot-base: var(--mascot-sun);
-  --mascot-shade: var(--mascot-sun-shade);
-}
-
-.art[data-tone="peach"] {
-  --mascot-base: var(--mascot-peach);
-  --mascot-shade: var(--mascot-peach-shade);
-}
-
-.art[data-tone="mint"] {
-  --mascot-base: var(--mascot-mint);
-  --mascot-shade: var(--mascot-mint-shade);
-}
-
-.art[data-tone="lilac"] {
-  --mascot-base: var(--mascot-lilac);
-  --mascot-shade: var(--mascot-lilac-shade);
-}
-
-.art[data-tone="claude"] {
-  --mascot-base: var(--mascot-claude);
-  --mascot-shade: var(--mascot-claude-shade);
-}
-
-.base .bodyFill {
-  fill: var(--mascot-claude);
-  stroke: var(--mascot-claude);
-}
-
-.base .hatFill {
-  fill: var(--mascot-hat);
-  stroke: var(--mascot-hat);
-}
-
-.shade .bodyFill {
-  fill: var(--mascot-claude-shade);
-  stroke: var(--mascot-claude-shade);
-}
-
-.shade .hatFill {
-  fill: var(--mascot-hat-shade);
-  stroke: var(--mascot-hat-shade);
-}
-
-.rim .hatFill {
-  stroke: var(--mascot-hat-shade);
-}
-
-.face .snoutFill {
-  fill: var(--mascot-claude-snout);
-}
-
-.glassHandle {
-  fill: none;
-  stroke: var(--mascot-hat);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-}
-
-.glassLens {
-  fill: var(--mascot-glass-lens);
-  stroke: var(--mascot-glass);
-  stroke-width: 2.2;
-}
-
-.glassGlint {
-  fill: none;
-  stroke: var(--mascot-glint);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0.9;
-}
-
-.base,
-.shade {
-  stroke-width: 3.4;
-  stroke-linejoin: round;
-}
-
-.knuckles {
-  fill: none;
-  stroke: var(--mascot-shade);
-  stroke-width: 0.9;
-  stroke-linecap: round;
-}
-
-.base {
-  fill: var(--mascot-base);
-  stroke: var(--mascot-base);
-}
-
-.shade {
-  fill: var(--mascot-shade);
-  stroke: var(--mascot-shade);
-}
-
-.lightStop {
-  stop-color: var(--mascot-glint);
-}
-
-.darkStop {
-  stop-color: var(--mascot-ink);
-}
-
-.grain {
-  opacity: 0.4;
-  mix-blend-mode: multiply;
-}
-
-.flecks {
-  opacity: 0.1;
-}
-
-.rim {
-  fill: none;
-  stroke: var(--mascot-shade);
-  stroke-width: 2.2;
-  opacity: 0.55;
-}
-
 .body {
   transform-box: fill-box;
   transform-origin: center bottom;
 }
 
 .face {
-  fill: var(--mascot-ink);
   transform: translate(
     calc(var(--look-x, 0) * 2.4px),
     calc(var(--look-y, 0) * 1.6px)
   );
 }
 
-.glint {
-  fill: var(--mascot-glint);
-  opacity: 0.85;
-}
-
-.line,
-.brows {
-  fill: none;
-  stroke: var(--mascot-ink);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-
-.brows {
-  stroke-width: 1.2;
-  opacity: 0.75;
-}
-
 .cheek {
-  fill: var(--mascot-blush);
   opacity: 0;
 }
 

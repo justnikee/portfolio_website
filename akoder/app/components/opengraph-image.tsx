@@ -2,7 +2,7 @@ import { openGraphConfig } from "@/config/opengraph";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/og/card";
 
 export const runtime = "nodejs";
-export const alt = "Reusable components from the akoder shadcn registry";
+export const alt = "Reusable components by Nikhil Thakur";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

@@ -1,0 +1,25 @@
+.scene {
+  background: var(--skyline-day);
+  border-block: 1px dashed var(--border);
+}
+
+.scene[data-theme="dark"] {
+  background: var(--skyline-night);
+}
+
+@media (prefers-color-scheme: dark) {
+  .scene[data-theme="system"] {
+    background: var(--skyline-night);
+  }
+}
+
+.pause {
+  width: 10px;
+  height: 12px;
+  border-inline: 4px solid currentColor;
+}
+
+.play {
+  border-block: 6px solid transparent;
+  border-left: 10px solid currentColor;
+}

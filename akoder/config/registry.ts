@@ -8,19 +8,16 @@
  * pulling the icon sets that `config/site.ts` depends on.
  */
 
-export const siteUrl = "https://akoder.xyz";
+import { siteUrl } from "./site-client";
+export { siteUrl };
 
-/** Default branch of the site repository, used to link files on GitHub. */
-export const repoBlobUrl = "https://github.com/AdityaKodez/adityaojha/blob/main";
+export const repoBlobUrl = "https://github.com/justnikee/portfolio_website/blob/main/akoder";
 
 export const registryConfig = {
-  /** Namespace users configure in their own `components.json`. */
-  namespace: "@akoder",
-  /** `name` field of `registry.json`. */
-  name: "akoder",
-  /** Index consumed by `shadcn search` / `shadcn view`. */
+  name: "sector-17",
+  // Direct URLs work before a namespace has been registered.
+  namespace: null as string | null,
   indexUrl: `${siteUrl}/r/registry.json`,
-  /** Direct-item URL pattern. */
   itemUrlPattern: `${siteUrl}/r/{name}.json`,
 } as const;
 
@@ -83,20 +80,12 @@ export function getPrimitiveCommands(
   };
 }
 
-/** Direct item URL. Kept for the published registry docs and as the no-index fallback. */
-export function getItemUrl(id: string): string {
-  return `${siteUrl}/r/${id}.json`;
+export function getItemUrl(id: string, origin = siteUrl): string {
+  return new URL(`/r/${encodeURIComponent(id)}.json`, origin).href;
 }
 
-/**
- * Per-package-manager `shadcn add` commands for one registry item.
- *
- * Uses the namespace form, `@akoder/<id>`. The namespace is published in the
- * official shadcn directory, so the CLI resolves it with no `components.json`
- * setup and no URL to paste.
- */
-export function getAddCommands(id: string): Record<PackageManager, string> {
-  const target = `${registryConfig.namespace}/${id}`;
+export function getAddCommands(id: string, origin = siteUrl): Record<PackageManager, string> {
+  const target = getItemUrl(id, origin);
   return {
     npm: `${RUNNERS.npm} add ${target}`,
     pnpm: `${RUNNERS.pnpm} add ${target}`,

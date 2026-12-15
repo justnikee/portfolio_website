@@ -14,7 +14,7 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { navigationConfig } from "@/config/navigation";
-import { FaGithub } from "react-icons/fa6";
+import { PixelIcon } from "@/components/shared/pixel-icon";
 import { SiteSticker } from "@/components/shared/site-sticker";
 import styles from "./site-header.module.css";
 
@@ -26,7 +26,7 @@ const SiteCommandPalette = dynamic(
   { ssr: false },
 );
 
-const GITHUB_STARS_CACHE_KEY = "gh-stars-cache";
+const GITHUB_STARS_CACHE_KEY = `gh-stars-cache:${bannerClientConfig.openSourceUrl}`;
 const GITHUB_STARS_TTL_MS = 10 * 60 * 1000;
 
 function GitHubStarIcon() {
@@ -34,13 +34,12 @@ function GitHubStarIcon() {
     <span aria-hidden="true" className="relative block size-[16.2px] shrink-0 perspective-near">
       <span className="relative block size-full transform-3d motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-safe:pointer-fine:group-hover:rotate-x-12 motion-safe:pointer-fine:group-hover:rotate-y-180 motion-safe:group-focus-visible:rotate-x-12 motion-safe:group-focus-visible:rotate-y-180">
         <span className="absolute inset-0 backface-hidden">
-          <FaGithub className="block size-full" focusable="false" />
+          <PixelIcon symbol="brand-github" className="block size-full" focusable="false" />
         </span>
         <span className="absolute inset-0 rotate-y-180 backface-hidden">
           <SiteSticker
             name="starfish"
             size={16.2}
-            loading="lazy"
             style={{ display: "block" }}
           />
         </span>

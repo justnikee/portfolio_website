@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -33,6 +34,13 @@ for (const item of registry.items) {
     }),
   };
 
+  // Link the playground to the exact sources embedded in this build, even
+  // before the working tree has a public Git revision.
+  const source = itemWithContent.files.map(({ path, content }) => `// ${path}\n${content}`).join("\n");
+  const revision = createHash("sha256").update(source).digest("hex");
+  const snapshot = `source/${item.name}-${revision}.txt`;
+  itemWithContent.meta = { ...item.meta, revision, source: `/r/${snapshot}` };
+  outputs.set(snapshot, source);
   outputs.set(`${item.name}.json`, JSON.stringify(itemWithContent, null, 2));
 }
 
@@ -82,7 +90,9 @@ for (const entry of readdirSync(publicRDir)) {
 }
 
 for (const [fileName, content] of outputs) {
-  writeFileSync(path.join(publicRDir, fileName), content, "utf-8");
+  const filePath = path.join(publicRDir, fileName);
+  mkdirSync(path.dirname(filePath), { recursive: true });
+  writeFileSync(filePath, content, "utf-8");
   console.log(`Emitted public/r/${fileName}`);
 }
 

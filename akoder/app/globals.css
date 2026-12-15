@@ -4,6 +4,7 @@
 
 @source not "../public";
 @source not "../registry.json";
+@source not "../registry/inherited";
 @source not "../agents.md";
 @source not "../advisor-plans";
 @source not "../dithered-isometric-scenes";
@@ -69,6 +70,8 @@
      both read it, so a route can widen the column without the header drifting
      out of alignment. `/components` switches it in card view. */
   --frame-max-w: 48rem;
+  --skyline-day: oklch(0.99 0.004 275);
+  --skyline-night: oklch(0.17 0.012 275);
   --not-found-paper: oklch(1 0 0);
   --not-found-button: oklch(0.94 0 0);
   --motion-duration-fast: 180ms;
@@ -151,11 +154,6 @@
   --footer-earth-ocean: 35 112 190;
   --footer-earth-light: 169 220 249;
   --footer-earth-cloud: 246 251 255;
-  --hero-wave-stop-1: 30 39 54;
-  --hero-wave-stop-2: 19 54 103;
-  --hero-wave-stop-3: 35 112 190;
-  --hero-wave-stop-4: 142 196 232;
-  --hero-wave-stop-5: 216 118 82;
   --meadow-field: oklch(0.82 0.165 84);
   --meadow-field-shade: oklch(0.766 0.16 75.3);
   --meadow-field-speck: oklch(0.705 0.154 67.4);
@@ -232,11 +230,6 @@
   --heatmap-level-4: oklch(0.707 0.165 254.624);
   --scrollbar-thumb: oklch(0.34 0 0);
   --scrollbar-thumb-hover: oklch(0.45 0 0);
-  --hero-wave-stop-1: 28 42 66;
-  --hero-wave-stop-2: 38 88 156;
-  --hero-wave-stop-3: 84 156 232;
-  --hero-wave-stop-4: 184 224 250;
-  --hero-wave-stop-5: 235 148 104;
   --meadow-field: oklch(0.561 0.129 84);
   --meadow-field-shade: oklch(0.526 0.125 75.3);
   --meadow-field-speck: oklch(0.485 0.12 67.4);

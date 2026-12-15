@@ -23,7 +23,7 @@ const seatPrice = enabledTiers[0]?.price ?? 5;
 
 const X_URL =
   socialsConfig.find((social) => social.id === "x")?.href ??
-  "https://x.com/AdiKodez";
+  "https://x.com/nxkeeyy";
 
 const quietLinkClass =
   "micro-transition rounded-sm text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";

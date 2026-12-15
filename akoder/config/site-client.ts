@@ -5,28 +5,31 @@ import type {
   TrazoColophonConfig,
 } from "@/config/types";
 
-export const siteUrl = "https://akoder.xyz";
+// Keep the inherited catalog out of the portfolio until the original registry is ready.
+export const showComponentGallery = false;
+
+export const siteUrl = "https://www.doitnikhil.in";
 
 export const personalClientConfig: PersonalInfo = {
-  fullName: "Aditya Ojha",
-  firstName: "Aditya",
+  fullName: "Nikhil Thakur",
+  firstName: "Nikhil",
   avatar: {
     src: "/images/profile-mascot-sticker.webp",
-    alt: "Paper-cut sticker of Aditya's spiky-haired avatar",
-    fallback: "AK",
+    alt: "Paper-cut sticker of Nikhil's spiky-haired avatar",
+    fallback: "NT",
   },
   location: {
-    label: "New Delhi, India",
+    label: "Chandigarh, India",
     timeZone: "Asia/Kolkata",
   },
-  githubUsername: "AdityaKodez",
+  githubUsername: "justnikee",
 };
 
 export const bannerClientConfig: PortfolioConfig["banner"] = {
   imageSrc: "/images/profile-banner-cutout.webp",
   imageAlt: "Paper cutouts of a keyboard, notebook, paper plane, and coffee cup",
-  openSourceUrl: "https://github.com/AdityaKodez/adityaojha",
-  openSourceTooltip: "This project is open source!",
+  openSourceUrl: "https://github.com/justnikee/portfolio_website",
+  openSourceTooltip: "View my portfolio on GitHub",
   themeToggleLabel: "Toggle theme",
   themeShortcut: "D",
   themeTooltip: "Toggle theme",
@@ -47,5 +50,5 @@ export const footerClientConfig: FooterConfig = {
 export const trazoColophonConfig: TrazoColophonConfig = {
   label: "Explore the Trazo sticker library",
   ctaLabel: "Explore Trazo",
-  href: "https://trazo.akoder.xyz/library?utm_source=akoder.xyz&utm_medium=referral&utm_campaign=portfolio_stickers&utm_content=site_colophon",
+  href: "https://trazo.akoder.xyz/library?utm_source=doitnikhil.in&utm_medium=referral&utm_campaign=portfolio_stickers&utm_content=site_colophon",
 };

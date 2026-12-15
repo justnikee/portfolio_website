@@ -37,7 +37,7 @@ type ClaimedSeat = {
 };
 
 const X_HANDLE = socialsConfig.find((social) => social.id === "x");
-const X_URL = X_HANDLE?.href ?? "https://x.com/AdiKodez";
+const X_URL = X_HANDLE?.href ?? "https://x.com/nxkeeyy";
 const MAX_LOGO_BYTES = 512 * 1024;
 const ACCEPTED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const CHECKOUT_HREF = "/api/sponsor-checkout";
@@ -156,7 +156,7 @@ function useClaimDraft() {
 }
 
 const SHARE_URL = `https://x.com/intent/post?text=${encodeURIComponent(
-  `Just backed ${X_HANDLE?.handle ?? "@AdiKodez"}’s work. Small support, good company.`,
+  `Just backed ${X_HANDLE?.handle ?? "@nxkeeyy"}’s work. Small support, good company.`,
 )}&url=${encodeURIComponent(`${siteUrl}/#sponsors`)}`;
 
 const NEXT_STEPS = [

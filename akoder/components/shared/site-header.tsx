@@ -1,6 +1,7 @@
 "use client";
 
 import { HeaderActions } from "@/components/shared/header-actions";
+import { PixelIcon } from "./pixel-icon";
 import { Logo } from "@/components/shared/logo";
 import { siteNavigationItems, isNavigationItemActive } from "@/components/shared/site-navigation";
 import { navigationConfig } from "@/config/navigation";
@@ -33,27 +34,7 @@ export function SiteHeader() {
         </Link>
 
         <div className="hidden items-center gap-1.5 md:flex">
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-            focusable="false"
-            className="mx-0.5 size-4 shrink-0 text-muted-foreground/60"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="3" cy="4" r="1.25" fill="currentColor" stroke="none" />
-            <path d="M7.5 4H13M3 9v3h5" />
-            <circle
-              cx="12.5"
-              cy="12"
-              r="1.25"
-              className="fill-primary/70"
-              stroke="none"
-            />
-          </svg>
+          <PixelIcon symbol="ui-branch" className="mx-0.5 size-4 shrink-0 text-muted-foreground/60" />
           {siteNavigationItems.filter((item) => item.id !== "home").map((item) => {
             const active = isNavigationItemActive(item, pathname);
             return (
@@ -62,7 +43,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "location" : undefined}
                 data-active={active}
-                className={cn(styles.tab, item.id === "components" && styles.accent)}
+                className={cn(styles.tab, item.id === "experience" && styles.accent)}
               >
                 <span className={styles.label}>{item.label}</span>
                 <span aria-hidden="true" className={styles.tile}>

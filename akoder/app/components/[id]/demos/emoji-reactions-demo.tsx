@@ -10,16 +10,16 @@ export function EmojiReactionsDemo(props: Partial<EmojiReactionsProps> = {}) {
         <div className="size-8 shrink-0">
           <Avatar
             size={32}
-            name="Aditya Ojha"
+            name="Nikhil Thakur"
             variant="marble"
             colors={["var(--primary)", "var(--muted)", "var(--accent)", "var(--foreground)", "var(--secondary)"]}
             role="img"
-            aria-label="Aditya's avatar"
+            aria-label="Nikhil's avatar"
           />
         </div>
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-baseline gap-2">
-            <span className="text-sm font-medium">Aditya</span>
+            <span className="text-sm font-medium">Nikhil</span>
             <span className="font-mono text-[10px] text-muted-foreground">Just now</span>
           </div>
           <div className="relative rounded-2xl rounded-tl-sm bg-muted px-4 py-3">

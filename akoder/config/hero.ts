@@ -1,13 +1,14 @@
 import { PeaceHandSticker } from "@/components/shared/site-sticker";
 import type { HeroConfig } from "@/config/types";
+import { personalClientConfig } from "@/config/site-client";
 
 export const heroConfig: HeroConfig = {
-  greeting: "Aditya Ojha",
+  greeting: personalClientConfig.fullName,
   waveEmoji: PeaceHandSticker,
   headlineBefore: "I build",
-  highlightedPhrases: ["software", "public"],
+  highlightedPhrases: ["storefronts", "and web apps"],
   headlineAfter: ".",
   description:
-    "Most days, I'm turning rough ideas into software people use, figuring out the messy parts, and sharing what I learn along the way.",
-  descriptionHighlight: "sharing",
+    "I’m a frontend developer at Cybergineer Solutions. On my own, I’m building Anviora, a digital battery passport platform for Indian manufacturers.",
+  descriptionHighlight: "Anviora",
 };

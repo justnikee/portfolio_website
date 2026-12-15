@@ -11,9 +11,9 @@ const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const PALETTE = ["deep", "ocean", "light", "cloud"] as const;
 
 function insideMark(x: number, y: number) {
-  const distance = Math.abs(x - 19);
-  return y >= 5 && y < 33 && distance <= 1.5 + (y - 5) * 0.46 &&
-    (y < 18 || distance >= (y - 18) * 0.47);
+  if (y < 5 || y >= 33 || x < 6 || x >= 32) return false;
+  const diagonal = 9 + (y - 5) * (20 / 28);
+  return x < 12 || x >= 26 || Math.abs(x - diagonal) < 3.5;
 }
 
 const pixelPaths = PALETTE.map(() => "");

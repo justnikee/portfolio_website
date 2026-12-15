@@ -37,7 +37,7 @@ function Digit({ digit, rolled }: { digit: number; rolled: boolean }) {
   );
 }
 
-export function VisitorCounterOdometer({ visitors }: { visitors: number }) {
+export function VisitorCounterOdometer({ visitors, projects = false }: { visitors: number; projects?: boolean }) {
   const [rolled, setRolled] = useState(false);
   const chars = visitors.toLocaleString("en-US").split("");
 
@@ -54,12 +54,11 @@ export function VisitorCounterOdometer({ visitors }: { visitors: number }) {
           so assistive tech / crawlers would otherwise read the entire digit
           wheel. Hide the animated visual and expose the real number below. */}
       <span aria-hidden="true" className="flex flex-wrap items-center justify-center">
-        <span>Say hi to</span>
+        <span>{projects ? "Explore" : "Say hi to"}</span>
         <SiteSticker
           name="app-badge"
           width={37}
           height={18}
-          loading="lazy"
           className="ml-1.5"
           aria-hidden="true"
         />
@@ -67,7 +66,7 @@ export function VisitorCounterOdometer({ visitors }: { visitors: number }) {
             items, so inherited letter-spacing would space them unevenly. The
             gap mirrors the 0.15em rhythm of the surrounding text. */}
         <span className="ml-1.5 flex items-center gap-[0.15em] font-medium tracking-normal text-foreground">
-          <span className="leading-none">+</span>
+          {!projects && <span className="leading-none">+</span>}
           {chars.map((char, index) =>
             char >= "0" && char <= "9" ? (
               <Digit
@@ -82,10 +81,10 @@ export function VisitorCounterOdometer({ visitors }: { visitors: number }) {
             ),
           )}
         </span>
-        <span className="ml-1.5">peeps</span>
+        <span className="ml-1.5">{projects ? "projects" : "peeps"}</span>
       </span>
       <span className="sr-only">
-        Say hi to {visitors.toLocaleString("en-US")} peeps
+        {projects ? `Explore ${visitors} projects` : `Say hi to ${visitors.toLocaleString("en-US")} peeps`}
       </span>
     </p>
   );

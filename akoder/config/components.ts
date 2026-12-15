@@ -2,7 +2,7 @@ import type { ComponentDoc } from "./types";
 
 /** Home page teaser for the /components showcase. */
 export const componentsSectionConfig = {
-  title: "Components",
+  title: "Components by @akoder",
   /** How many registry entries the home page previews before "See all". */
   previewCount: 4,
   seeMoreLabel: "See all",

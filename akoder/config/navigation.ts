@@ -1,3 +1,4 @@
+import { showComponentGallery } from "@/config/site-client";
 import type { SiteNavigationItem } from "@/config/types";
 
 export const navigationConfig = {
@@ -11,7 +12,10 @@ export const navigationConfig = {
 
 export const navigationItems: SiteNavigationItem[] = [
   { id: "home", label: "Home", href: "/", icon: "home", order: 0 },
-  { id: "components", label: "Components", href: "/components", icon: "stack", order: 1 },
-  { id: "testimonials", label: "Testimonials", href: "/testimonials", icon: "testimonial", order: 2 },
-  { id: "sponsor", label: "Sponsor", href: "/sponsor", icon: "sparkles", order: 3 },
+  { id: "experience", label: "Experience", href: "/#experience", icon: "briefcase", order: 1 },
+  ...(showComponentGallery ? [
+    { id: "components", label: "Components", href: "/components", icon: "stack" as const, order: 2 },
+  ] : []),
+  { id: "about", label: "About", href: "/#about", icon: "testimonial", order: 3 },
+  { id: "contact", label: "Contact", href: "/#socials", icon: "sparkles", order: 4 },
 ];

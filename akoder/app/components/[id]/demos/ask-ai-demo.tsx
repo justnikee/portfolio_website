@@ -21,7 +21,7 @@ export function AskAIDemo({
         tooltip="ask an ai"
         title="ask an ai about me"
         description="a fresh perspective, from your favorite assistant."
-        prompt="Hi! I'm on Aditya Ojha's portfolio (https://akoder.xyz). Based on this page, introduce him: what he builds, his stack, and what he is looking for. Then suggest what I should ask him about next."
+        prompt="Hi! I'm on Nikhil Thakur's portfolio (https://www.doitnikhil.in). Based on this page, introduce him: what he builds, his stack, and what he is looking for. Then suggest what I should ask him about next."
         copySoundSrc="/keyboard-click.mp3"
       />
     </div>

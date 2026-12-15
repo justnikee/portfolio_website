@@ -72,7 +72,7 @@ type TooltipHandlers = {
 function withReferral(url: string) {
   try {
     const parsed = new URL(url);
-    parsed.searchParams.set("utm_source", "akoder.xyz");
+    parsed.searchParams.set("utm_source", "doitnikhil.in");
     parsed.searchParams.set("utm_medium", "sponsor");
     return parsed.toString();
   } catch {

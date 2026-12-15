@@ -62,12 +62,18 @@ function buildMinimalGif(width = 1, height = 1): Uint8Array {
 }
 
 describe("lib/sponsor-store", () => {
-  const originalToken = process.env.SPONSOR_GITHUB_TOKEN;
+  const originalSettings = {
+    SPONSOR_GITHUB_TOKEN: process.env.SPONSOR_GITHUB_TOKEN,
+    SPONSOR_REPO_OWNER: process.env.SPONSOR_REPO_OWNER,
+    SPONSOR_REPO_NAME: process.env.SPONSOR_REPO_NAME,
+  };
   const originalFetch = globalThis.fetch;
   let store: SponsorStoreModule;
 
   before(async () => {
     process.env.SPONSOR_GITHUB_TOKEN = "test-sponsor-token";
+    process.env.SPONSOR_REPO_OWNER = "test-owner";
+    process.env.SPONSOR_REPO_NAME = "test-repo";
     store = await import("@/lib/sponsor-store");
   });
 
@@ -77,10 +83,9 @@ describe("lib/sponsor-store", () => {
 
   after(() => {
     globalThis.fetch = originalFetch;
-    if (originalToken === undefined) {
-      delete process.env.SPONSOR_GITHUB_TOKEN;
-    } else {
-      process.env.SPONSOR_GITHUB_TOKEN = originalToken;
+    for (const [key, value] of Object.entries(originalSettings)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
     }
   });
 

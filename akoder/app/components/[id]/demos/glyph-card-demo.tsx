@@ -23,7 +23,7 @@ export function GlyphCardDemo({
       <div className="w-full max-w-xs">
         <GlyphCard
           eyebrow="Monogram"
-          title="Aditya"
+          title="Nikhil"
           subtitle="An off-center mark, recentered"
           href={href}
           glyph={MONOGRAM_GLYPH}

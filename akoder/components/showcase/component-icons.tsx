@@ -89,6 +89,7 @@ function createNavigationIcon(name: NavigationStickerName) {
 }
 const navigationIcons: Record<SiteNavigationItem["icon"], ComponentType<ComponentIconProps>> = {
   home: createNavigationIcon("nav-home"),
+  briefcase: createNavigationIcon("briefcase"),
   stack: createNavigationIcon("nav-components"),
   testimonial: createNavigationIcon("nav-testimonials"),
   sparkles: createNavigationIcon("nav-sponsor"),

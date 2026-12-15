@@ -94,8 +94,6 @@ export const metadata: Metadata = {
   },
 };
 
-const portfolioProfileUrl = "https://portfolios.here/aditya-ojha";
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -113,54 +111,18 @@ const jsonLd = {
       "@type": "Person",
       "@id": `${siteConfig.meta.url}/#person`,
       name: siteConfig.personal.fullName,
-      alternateName: ["AdityaKodez", "@akoder", "@AdiKodez"],
+      alternateName: ["justnikee", "@nxkeeyy"],
       url: siteConfig.meta.url,
-      jobTitle: "Product Engineer and SaaS Builder",
+      jobTitle: "Frontend Developer",
+      worksFor: { "@type": "Organization", name: "Cybergineer Solutions" },
+      homeLocation: { "@type": "Place", name: siteConfig.personal.location.label },
       description: heroConfig.description,
-      knowsAbout: [
-        "Next.js",
-        "TypeScript",
-        "React",
-        "Prisma",
-        "Tailwind CSS",
-        "Node.js",
-        "PostgreSQL",
-        "AWS",
-      ],
-      makesOffer: {
-        "@type": "Offer",
-        name: "SaaS MVP Development",
-        description:
-          siteConfig.services.items[0] ??
-          "Founder-led SaaS MVP builds with auth, onboarding, payments, dashboards, and admin tools.",
-        url: siteConfig.meta.url,
-        ...(siteConfig.contact.pricingRange
-          ? {
-              priceCurrency: siteConfig.contact.pricingRange.currency,
-              priceSpecification: {
-                "@type": "PriceSpecification",
-                minPrice: siteConfig.contact.pricingRange.minPrice,
-                maxPrice: siteConfig.contact.pricingRange.maxPrice,
-                priceCurrency: siteConfig.contact.pricingRange.currency,
-              },
-            }
-          : {}),
-        itemOffered: {
-          "@type": "Service",
-          name: "Founder-Led SaaS MVP Development",
-          serviceType: "SaaS MVP Development",
-          description: siteConfig.services.items.join(" "),
-        },
-      },
-      sameAs: [
-        ...socialsConfig.flatMap((profile) =>
-          profile.enabled !== false && profile.action === "external" && profile.href
-            ? [profile.href]
-            : [],
-        ),
-        "https://linkedin.com/in/adityakodez",
-        portfolioProfileUrl,
-      ],
+      knowsAbout: ["Next.js", "React", "TypeScript", "Prisma", "Supabase", "Tailwind CSS", "Astro", "Three.js", "GSAP"],
+      sameAs: socialsConfig.flatMap((profile) =>
+        profile.enabled !== false && profile.action === "external" && profile.href
+          ? [profile.href]
+          : [],
+      ),
       image: `${siteConfig.meta.url}${siteConfig.personal.avatar.src}`,
     },
   ],
@@ -182,7 +144,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="me" href={portfolioProfileUrl} />
         <link
           rel="alternate"
           type="text/plain"

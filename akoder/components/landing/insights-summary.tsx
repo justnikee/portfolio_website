@@ -31,21 +31,13 @@ function compare(current: number | null, before: number | null) {
 function Trend({
   current,
   before,
-  changePercent,
   className,
 }: {
   current: number | null;
   before: number | null;
-  changePercent?: number;
   className?: string;
 }) {
-  const { label, positive, negative } = changePercent === undefined
-    ? compare(current, before)
-    : {
-        label: `${percentage.format(Math.abs(changePercent))}%`,
-        positive: changePercent > 0,
-        negative: changePercent < 0,
-      };
+  const { label, positive, negative } = compare(current, before);
   if (!label) return null;
 
   return (
@@ -84,12 +76,10 @@ function MetricCard({
   metric,
   summary,
   previous,
-  changePercent,
 }: {
   metric: Metric;
   summary: InsightSummary;
-  previous: InsightSummary | null;
-  changePercent?: number;
+  previous: InsightSummary;
 }) {
   const value = summary[metric.key];
 
@@ -112,8 +102,7 @@ function MetricCard({
           </span>
           <Trend
             current={value}
-            before={previous?.[metric.key] ?? null}
-            changePercent={changePercent}
+            before={previous[metric.key]}
             className="text-[11px]"
           />
         </p>
@@ -125,11 +114,9 @@ function MetricCard({
 export function InsightsSummary({
   summary,
   previous,
-  changePercent,
 }: {
   summary: InsightSummary;
-  previous: InsightSummary | null;
-  changePercent?: Record<keyof InsightSummary, number>;
+  previous: InsightSummary;
 }) {
   const rows = [
     insightsConfig.metrics.slice(0, 2),
@@ -165,7 +152,6 @@ export function InsightsSummary({
               metric={metric}
               summary={summary}
               previous={previous}
-              changePercent={changePercent?.[metric.key]}
             />
           ))}
         </div>

@@ -72,6 +72,7 @@ type ShadcnRegistryEntry = {
  * shadcn's own data, so it either reflects that data or it does not render.
  */
 export async function fetchRegistryHealth(): Promise<RegistryHealth | null> {
+  if (!registryConfig.namespace) return null;
   try {
     const response = await fetch(SHADCN_REGISTRY_INDEX, {
       next: { revalidate: REGISTRY_INDEX_REVALIDATE_SECONDS },

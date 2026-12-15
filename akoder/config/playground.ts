@@ -502,7 +502,7 @@ const PLAYGROUNDS: Record<string, PlaygroundSchema> = {
     resolve: (values, palette) => ({
       accent: palette.colors.at(-1) ?? "var(--primary)",
       glyphSize: values.glyphSize,
-      href: values.href ? "https://akoder.xyz" : undefined,
+      href: values.href ? "https://www.doitnikhil.in" : undefined,
     }),
   },
 

@@ -193,7 +193,7 @@ export async function POST(request: Request) {
           { name: "From", value: name || "Anonymous" },
           { name: "Filter", value: verdict.summary.slice(0, 1024) },
         ],
-        footer: { text: "akoder.xyz/components" },
+        footer: { text: "doitnikhil.in/components" },
         timestamp: new Date().toISOString(),
         ...(images.length > 0
           ? { image: { url: `attachment://${images[0].filename}` } }

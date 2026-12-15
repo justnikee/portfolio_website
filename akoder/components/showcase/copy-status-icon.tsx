@@ -1,19 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Copy, X } from "@/components/shared/site-icons";
+import { Check, Copy, X } from "@/components/shared/site-icons";
 import type { CopyStatus } from "@/lib/use-copy";
 import { cn } from "@/lib/utils";
 
-/**
- * Clipboard feedback for the icon-only copy buttons.
- *
- * The status change morphs instead of snapping: the outgoing glyph fades and
- * shrinks away while the incoming one pops in with a spring-like curve, and
- * the check draws itself on. Only transform, opacity, and stroke-dashoffset
- * animate, so the swap never touches layout. Reduced motion drops to an
- * instant swap.
- */
+/** Swap the pixel glyphs immediately when reduced motion is active. */
 export function CopyStatusIcon({
   status,
   className,
@@ -48,23 +40,7 @@ export function CopyStatusIcon({
             : "pointer-events-none opacity-0 scale-50 -rotate-12",
         )}
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.8}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-full"
-        >
-          <path
-            d="M5 14L8.5 17.5L19 6.5"
-            pathLength={1}
-            strokeDasharray={1}
-            strokeDashoffset={status === "copied" ? 0 : 1}
-            className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-250 motion-safe:delay-50 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          />
-        </svg>
+        <Check className="size-full" />
       </span>
       <span
         className={cn(

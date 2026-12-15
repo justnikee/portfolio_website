@@ -1,11 +1,11 @@
 import { type LanyardData } from "@/lib/discord-status";
 import { NextResponse } from "next/server";
 
-const rawUserId = process.env.DISCORD_USER_ID ?? "1243105196477911061";
+const rawUserId = process.env.DISCORD_USER_ID ?? "";
 // Discord snowflakes are 17-20 digit numeric strings
 const DISCORD_USER_ID = /^\d{17,20}$/.test(rawUserId)
   ? rawUserId
-  : "1243105196477911061";
+  : null;
 // Cache the response at the CDN only, without an additional ISR entry.
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,7 @@ const NO_CACHE_HEADERS = {
 };
 
 export async function GET() {
+  if (!DISCORD_USER_ID) return new Response(null, { status: 404 });
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);

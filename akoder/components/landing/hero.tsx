@@ -122,7 +122,6 @@ export function Hero() {
                 ) : (
                   <heroConfig.waveEmoji
                     size="1em"
-                    loading="eager"
                     style={{ display: "block" }}
                     className="transition-transform duration-200 ease-out motion-safe:hover:scale-110 motion-reduce:transition-none"
                     aria-hidden="true"
@@ -143,7 +142,6 @@ export function Hero() {
                   <SiteSticker
                     name="earth"
                     size={18}
-                    loading="eager"
                     style={{ display: "block" }}
                     className="shrink-0 transition-transform duration-300 ease-out motion-safe:group-hover:rotate-12 motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:rotate-12 motion-safe:group-focus-visible:scale-110 motion-reduce:transition-none"
                     aria-hidden="true"
@@ -169,13 +167,12 @@ export function Hero() {
               <SiteSticker
                 name="crt-monitor"
                 size="1.2em"
-                loading="eager"
                 className={`${styles.headlineSticker} no-js-visible`}
               />{" "}
               {heroConfig.highlightedPhrases[0]}
             </span>{" "}
             <span className="whitespace-nowrap">
-              in {heroConfig.highlightedPhrases[1]}
+              {heroConfig.highlightedPhrases[1]}
               {isHeadlineAfterPunctuation ? headlineAfter : null}
             </span>
             {!isHeadlineAfterPunctuation ? headlineAfter : null}

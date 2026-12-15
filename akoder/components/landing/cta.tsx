@@ -70,19 +70,19 @@ export function CTA() {
         <div className="px-6 mb-6">
           <Button asChild size="lg" className={`w-fit ${actionStyles.primaryAction}`}>
             <Link
-              href="https://x.com/AdiKodez"
+              href="https://x.com/nxkeeyy"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
                 trackEvent("social_link_clicked", {
                   platform: "x",
-                  url: "https://x.com/AdiKodez",
+                  url: "https://x.com/nxkeeyy",
                   location: "contact_section",
                 });
               }}
             >
               <X data-icon="inline-start" />
-              Follow @AdiKodez
+              Follow @nxkeeyy
             </Link>
           </Button>
         </div>

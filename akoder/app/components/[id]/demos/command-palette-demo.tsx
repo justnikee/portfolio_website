@@ -81,7 +81,7 @@ export function CommandPaletteDemo() {
           keywords: ["repo", "source", "code", "repository"],
           onSelect: () => {
             report("Opening GitHub…");
-            window.open("https://github.com/AdityaKodez/adityaojha", "_blank");
+            window.open("https://github.com/justnikee/portfolio_website", "_blank");
           },
         },
       ],
@@ -102,7 +102,7 @@ export function CommandPaletteDemo() {
           label: "Copy site URL",
           icon: <Link />,
           keywords: ["link", "share", "address"],
-          onSelect: () => copy("https://akoder.xyz", "Site URL copied to clipboard"),
+          onSelect: () => copy("https://www.doitnikhil.in", "Site URL copied to clipboard"),
         },
         {
           id: "change-theme",

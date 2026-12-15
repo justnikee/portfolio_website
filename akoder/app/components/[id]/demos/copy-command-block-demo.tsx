@@ -40,7 +40,7 @@ export function CopyCommandBlockDemo({
           showTabs={showTabs}
           showPrompt={showPrompt}
           copySoundSrc="/keyboard-click.mp3"
-          command="git clone https://github.com/AdityaKodez/adityaojha.git"
+          command="git clone https://github.com/justnikee/portfolio_website.git"
         />
       </div>
     </div>
